@@ -922,14 +922,14 @@
     }
   </style>
 
-<!-- DD_GH_PWA_V1 -->
+<!-- DD_GH_PWA_V2 -->
 <meta name="theme-color" content="#0b0d12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=b74f0ff5db">
+<link rel="apple-touch-icon" href="./icon-192.png?v=b74f0ff5db">
 </head>
 <body>
 
@@ -3355,8 +3355,17 @@
   </script>
 <script defer src="./heic2any.min.js"></script>
 
-<!-- DD_GH_PWA_V1_SCRIPT -->
+<!-- DD_GH_PWA_V2_SCRIPT -->
 <style>
+  #ddUpdBar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;
+    display:none;align-items:center;gap:10px;max-width:94vw;
+    background:rgba(12,15,22,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(56,189,248,.65);border-radius:999px;padding:7px 12px 7px 14px;
+    box-shadow:0 12px 32px rgba(0,0,0,.65);color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;font-size:12.5px}
+  #ddUpdBar.show{display:flex}
+  #ddUpdBtn{border:none;border-radius:999px;background:#38bdf8;color:#06121c;font-weight:800;
+    font-size:12px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+  #ddUpdClose{border:none;background:transparent;color:#94a3b8;font-size:15px;cursor:pointer;padding:2px 5px}
   #ddPwaBar{position:fixed;right:12px;bottom:14px;z-index:2147483646;display:flex;align-items:center;gap:6px;
     background:rgba(11,13,18,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border:1px solid rgba(56,189,248,.42);border-radius:999px;padding:6px 10px;
@@ -3384,6 +3393,11 @@
   .dd-csave{background:#10b981;color:#052e16}
   .dd-cclose{background:transparent;color:#94a3b8;padding:2px 6px;font-size:15px}
 </style>
+<div id="ddUpdBar">
+  <span>Naya Update Ready hai</span>
+  <button id="ddUpdBtn" type="button">Update Now</button>
+  <button id="ddUpdClose" type="button" aria-label="Close">×</button>
+</div>
 <div id="ddCompatTray"></div>
 <div id="ddPwaBar">
   <button id="ddInstBtn" type="button">Install App</button>
@@ -3394,9 +3408,77 @@
 </div>
 <script>
 (function(){
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+  const DD_LOCAL_VER = "b74f0ff5db";
+  try {
+    if (new URLSearchParams(location.search).has("dd_upd")) {
+      history.replaceState(null, "", location.pathname);
+    }
+  } catch (_) {}
+
+  const updBar = document.getElementById("ddUpdBar");
+  const updBtn = document.getElementById("ddUpdBtn");
+  const updClose = document.getElementById("ddUpdClose");
+  let pendingVer = "";
+  let swReg = null;
+
+  async function applyUpdate() {
+    updBtn.disabled = true;
+    updBtn.textContent = "Updating...";
+    try {
+      if ("caches" in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+      if (swReg) {
+        await swReg.update().catch(() => {});
+        if (swReg.waiting) swReg.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+    } catch (_) {}
+    location.replace(location.pathname + "?dd_upd=" + encodeURIComponent(pendingVer || Date.now()));
   }
+
+  updBtn.addEventListener("click", applyUpdate);
+  updClose.addEventListener("click", () => updBar.classList.remove("show"));
+
+  async function checkForUpdate() {
+    if (!navigator.onLine) return;
+    try {
+      if (swReg) swReg.update().catch(() => {});
+      const r = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d && d.version && d.version !== DD_LOCAL_VER) {
+        pendingVer = d.version;
+        updBar.classList.add("show");
+      }
+    } catch (_) {}
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
+      .then(reg => {
+        swReg = reg;
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              updBar.classList.add("show");
+            }
+          });
+        });
+        checkForUpdate();
+      })
+      .catch(() => checkForUpdate());
+  } else {
+    checkForUpdate();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForUpdate();
+  });
+  window.addEventListener("online", checkForUpdate);
+
   const instBtn = document.getElementById("ddInstBtn");
   const fsBtn = document.getElementById("ddFsBtn");
   const togBtn = document.getElementById("ddCompatToggle");
@@ -3431,7 +3513,7 @@
     fsBtn.textContent = document.fullscreenElement ? "✕ Exit" : "⛶ Full";
   });
 
-  // --- 100% On-Device Compatibility Engine (Zero Server, Zero Termux) ---
+  // --- 100% On-Device Compatibility Engine ---
   let autoCompat = localStorage.getItem("dd_compat_auto") !== "0";
   const syncToggle = () => {
     togBtn.textContent = autoCompat ? "Compat: ON" : "Compat: OFF";
@@ -3544,7 +3626,6 @@
         }
         return;
       }
-
       const stem = filename.replace(/\.[^.]+$/, "");
       const outName = `${stem}_compatible.jpg`;
       const card = makeCard(`Converting Locally: ${filename}`, "Original safe hai — phone ke andar max-quality JPG ban raha hai...");
@@ -3580,7 +3661,7 @@
       if (!ok) {
         const c = makeCard(
           `⚠️ Video Codec Warning: ${filename}`,
-          "Original lossless video save ho gaya hai. Isme iPhone HEVC/10-bit codec ho sakta hai — agar Gallery mein na chale toh VLC player ya Termux V3 se MP4 convert karein."
+          "Original lossless video save ho gaya hai. Isme iPhone HEVC/10-bit codec ho sakta hai — agar Gallery mein na chale toh VLC player use karein."
         );
         c.classList.add("warn");
       } else if (showSupported) {

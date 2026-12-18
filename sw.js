@@ -1,4 +1,4 @@
-const CACHE = "directdrop-gh-pwa-updown-v2"; // DD_HEIC_CACHE_BUMP
+const CACHE = "directdrop-gh-pwa-b74f0ff5db";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./heic2any.min.js"];
 
 self.addEventListener("install", e => {
@@ -16,10 +16,15 @@ self.addEventListener("activate", e => {
   );
 });
 
+self.addEventListener("message", e => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return;
+  if (u.pathname.endsWith("/version.json")) return;
   e.respondWith(
     fetch(e.request).then(res => {
       if (res && res.status === 200) {
