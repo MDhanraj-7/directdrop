@@ -14,13 +14,13 @@
   "theme_color": "#0b0d12",
   "icons": [
     {
-      "src": "./icon-192.png?v=b74f0ff5db",
+      "src": "./icon-192.png?v=9e61ad3cc4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png?v=b74f0ff5db",
+      "src": "./icon-512.png?v=9e61ad3cc4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

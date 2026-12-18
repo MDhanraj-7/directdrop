@@ -928,8 +928,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=b74f0ff5db">
-<link rel="apple-touch-icon" href="./icon-192.png?v=b74f0ff5db">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9e61ad3cc4">
+<link rel="apple-touch-icon" href="./icon-192.png?v=9e61ad3cc4">
 </head>
 <body>
 
@@ -3398,8 +3398,8 @@
   <button id="ddUpdBtn" type="button">Update Now</button>
   <button id="ddUpdClose" type="button" aria-label="Close">×</button>
 </div>
-<div id="ddCompatTray"></div>
-<div id="ddPwaBar">
+<div data-removed="1"></div>
+<div data-removed="1">
   <button id="ddInstBtn" type="button">Install App</button>
   <button id="ddCompatToggle" type="button" title="Auto-convert unsupported iPhone HEIC locally">Compat: ON</button>
   <button id="ddCheckBtn" type="button" title="Check/convert local HEIC photo">Check File</button>
@@ -3408,7 +3408,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "b74f0ff5db";
+  const DD_LOCAL_VER = "9e61ad3cc4";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
@@ -3716,4 +3716,67 @@
 })();
 </script>
 </body>
-</html>
+</html><script>(function(){
+  var st = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var url = location.origin + location.pathname;
+  function hideInst(){
+    if (!st) return;
+    document.querySelectorAll('button,a').forEach(function(el){
+      var t = (el.textContent || '').trim().toLowerCase();
+      if (t === 'download app' || t === 'install app') el.style.display = 'none';
+    });
+  }
+  function toast(m){
+    var d = document.getElementById('ddToast');
+    if (!d){ d = document.createElement('div'); d.id = 'ddToast';
+      d.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b0d12;color:#f8fafc;border:1px solid #38bdf8;border-radius:999px;padding:8px 14px;font:700 12px system-ui';
+      document.body.appendChild(d);
+    }
+    d.textContent = m; d.style.display = 'block';
+    clearTimeout(d._t); d._t = setTimeout(function(){ d.style.display = 'none'; }, 2200);
+  }
+  function openSheet(){
+    if (document.getElementById('ddSheet')) return;
+    var ov = document.createElement('div'); ov.id = 'ddSheet';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px';
+    ov.innerHTML = '<div style="width:min(400px,100%);background:#0b0d12;border:1px solid rgba(56,189,248,.45);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#f8fafc;font:600 13px system-ui">'
+      + '<div style="font-weight:800">Share DirectDrop</div>'
+      + '<button id="ddShSys" style="padding:10px;border-radius:10px;border:0;background:#38bdf8;color:#06121c;font-weight:800">Share</button>'
+      + '<button id="ddShCpy" style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#121722;color:#f8fafc;font-weight:700">Copy Link</button>'
+      + '<button id="ddShCls" style="padding:8px;border-radius:10px;border:0;background:transparent;color:#94a3b8">Cancel</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#ddShCls').onclick = function(){ ov.remove(); };
+    ov.querySelector('#ddShCpy').onclick = function(){
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+        .then(function(){ toast('Link copied'); }).catch(function(){ prompt('Copy link:', url); });
+      ov.remove();
+    };
+    ov.querySelector('#ddShSys').onclick = function(){
+      ov.remove();
+      if (navigator.share) navigator.share({ title: 'DirectDrop', url: url }).catch(function(){});
+      else toast('Use Copy Link');
+    };
+    ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
+  }
+  function wire(){
+    document.querySelectorAll('button,a').forEach(function(el){
+      var t = (el.textContent || '').trim().toLowerCase();
+      if (t === 'share app' && !el.dataset.ddSh){
+        el.dataset.ddSh = '1';
+        el.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openSheet(); }, true);
+      }
+    });
+  }
+  var dp = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    if (st) return;
+    e.preventDefault(); dp = e;
+    if (!sessionStorage.getItem('dd_ip_shown')){
+      sessionStorage.setItem('dd_ip_shown', '1');
+      setTimeout(function(){ if (dp) dp.prompt().catch(function(){}); }, 500);
+    }
+  });
+  function run(){ hideInst(); wire(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
+})();</script>
