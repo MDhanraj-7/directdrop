@@ -1,5 +1,5 @@
-const CACHE = "directdrop-gh-pwa-764c8fae";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "directdrop-gh-pwa-764c8fae-heic"; // DD_HEIC_CACHE_BUMP
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./heic2any.min.js"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
