@@ -928,8 +928,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9e61ad3cc4">
-<link rel="apple-touch-icon" href="./icon-192.png?v=9e61ad3cc4">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=50367d3136">
+<link rel="apple-touch-icon" href="./icon-192.png?v=50367d3136">
 </head>
 <body>
 
@@ -1169,16 +1169,16 @@
   <div id="shareAppModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="shareModalTitle">Share &amp; Install DirectDrop</h3>
+        <h3 id="shareModalTitle">Share</h3>
         <button type="button" id="closeShareModalBtn" class="btn-remove" aria-label="Close">&times;</button>
       </div>
       <p style="font-size:13px; color:#cbd5e1; margin:0 0 14px;">
         DirectDrop is a single self-contained file with zero external dependencies. Share it directly to any Android, iOS, Windows, or macOS device.
       </p>
       <div class="action-stack" style="gap:10px;">
-        <button type="button" id="nativeShareFileBtn" class="btn-primary">Share DirectDrop.html File</button>
+        <button type="button" id="nativeShareFileBtn" class="btn-primary">Share</button>
         <button type="button" id="modalDownloadHtmlBtn" class="btn-blue">Download DirectDrop.html</button>
-        <button type="button" id="copyShareLinkBtn" class="btn-secondary hidden">Copy Share Link</button>
+        <button type="button" id="copyShareLinkBtn" class="btn-secondary ">Copy Link</button>
       </div>
       <div class="share-guide">
         <strong>How to share offline or host free:</strong> Send <code>DirectDrop.html</code> via WhatsApp (as Document), AirDrop, Quick Share, or Bluetooth &mdash; or drag &amp; drop the file onto <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong> for a permanent public link.
@@ -3353,6 +3353,76 @@
       });
     })();
   </script>
+
+<!-- DD_CLEAN_UI_START -->
+<style id="ddCleanUI">
+  #headerBackendPill,
+  .feature-strip,
+  .home-backend-card,
+  #modalDownloadHtmlBtn,
+  #shareAppModal p,
+  #shareAppModal .share-guide {
+    display: none !important;
+  }
+  @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+    #topDownloadAppBtn { display: none !important; }
+  }
+  .topbar-inner { justify-content: space-between; gap: 10px; }
+  .home-wrap { padding-top: 18px; }
+  .hero-header { margin-bottom: 22px; }
+  .hero-header p { opacity: 0.72; font-size: 13px; }
+  .action-stack { gap: 14px; }
+  #copyShareLinkBtn { display: flex !important; justify-content: center; align-items: center; width: 100%; }
+  #shareAppModal .modal-card { max-width: 320px; padding: 18px; }
+  #shareAppModal .modal-header { margin-bottom: 14px; }
+</style>
+<script id="ddCleanScript">
+(function(){
+  function hideInstall(){
+    var b = document.getElementById('topDownloadAppBtn');
+    if (!b) return;
+    var installed =
+      (window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches
+      )) ||
+      window.navigator.standalone === true ||
+      (document.referrer && document.referrer.indexOf('android-app://') === 0) ||
+      localStorage.getItem('dd_pwa_installed') === '1';
+    if (installed) b.style.setProperty('display', 'none', 'important');
+  }
+  window.addEventListener('appinstalled', function(){
+    try { localStorage.setItem('dd_pwa_installed', '1'); } catch(e){}
+    hideInstall();
+  });
+
+  function hideCompatBar(){
+    var nodes = document.querySelectorAll('button, a, span, div');
+    for (var i = 0; i < nodes.length; i++) {
+      var t = (nodes[i].textContent || '').trim();
+      if (t === 'Compat: ON' || t === 'Compat: OFF' || t === 'Check File') {
+        var box = nodes[i].parentElement;
+        while (box && box !== document.body && box.parentElement !== document.body && (box.parentElement.textContent || '').trim().length < 60) {
+          box = box.parentElement;
+        }
+        if (box && box !== document.body && box.id !== 'homeView' && !box.classList.contains('container') && !box.classList.contains('topbar')) {
+          box.style.setProperty('display', 'none', 'important');
+        } else {
+          nodes[i].style.setProperty('display', 'none', 'important');
+        }
+      }
+    }
+  }
+
+  hideInstall();
+  hideCompatBar();
+  document.addEventListener('DOMContentLoaded', function(){ hideInstall(); hideCompatBar(); });
+  new MutationObserver(hideCompatBar).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- DD_CLEAN_UI_END -->
+
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3408,7 +3478,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "9e61ad3cc4";
+  const DD_LOCAL_VER = "50367d3136";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
