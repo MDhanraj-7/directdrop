@@ -928,8 +928,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=50367d3136">
-<link rel="apple-touch-icon" href="./icon-192.png?v=50367d3136">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=b0f8b6791c">
+<link rel="apple-touch-icon" href="./icon-192.png?v=b0f8b6791c">
 </head>
 <body>
 
@@ -3354,27 +3354,150 @@
     })();
   </script>
 
+
 <!-- DD_CLEAN_UI_START -->
 <style id="ddCleanUI">
   #headerBackendPill,
   .feature-strip,
   .home-backend-card,
-  #modalDownloadHtmlBtn,
-  #shareAppModal p,
-  #shareAppModal .share-guide {
+  #shareAppModal,
+  #modalDownloadHtmlBtn {
     display: none !important;
   }
   @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
     #topDownloadAppBtn { display: none !important; }
   }
+  body {
+    background:
+      radial-gradient(120% 55% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 60%),
+      radial-gradient(90% 45% at 100% 100%, rgba(59, 130, 246, 0.10), transparent 60%),
+      #090e1a !important;
+    min-height: 100dvh;
+  }
+  .topbar {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(9, 14, 26, 0.78) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10) !important;
+  }
   .topbar-inner { justify-content: space-between; gap: 10px; }
-  .home-wrap { padding-top: 18px; }
-  .hero-header { margin-bottom: 22px; }
-  .hero-header p { opacity: 0.72; font-size: 13px; }
+  #homeView:not(.hidden) {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100dvh - 86px);
+    padding: 16px 0 18px;
+    gap: 20px;
+  }
+  .hero-header { margin: 4px 0 0; text-align: center; }
+  .hero-header h1 {
+    font-size: clamp(24px, 6.2vw, 32px);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .hero-header p { opacity: 0.72; font-size: 13px; margin: 0; }
   .action-stack { gap: 14px; }
-  #copyShareLinkBtn { display: flex !important; justify-content: center; align-items: center; width: 100%; }
-  #shareAppModal .modal-card { max-width: 320px; padding: 18px; }
-  #shareAppModal .modal-header { margin-bottom: 14px; }
+  .hero-card {
+    background: linear-gradient(160deg, rgba(22, 31, 48, 0.92), rgba(13, 20, 34, 0.96)) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    border-radius: 20px !important;
+    padding: 20px 18px !important;
+    transition: transform 0.16s ease, border-color 0.16s ease !important;
+  }
+  .hero-card:active { transform: scale(0.985); }
+  #openSendBtn { border-color: rgba(16, 185, 129, 0.28) !important; }
+  #openReceiveBtn { border-color: rgba(56, 189, 248, 0.25) !important; }
+
+  /* Rich balanced bottom showcase */
+  .dd-rich-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .dd-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .dd-stat-card {
+    background: rgba(17, 25, 40, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .dd-stat-val {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #34d399;
+    margin-bottom: 3px;
+  }
+  .dd-stat-lbl {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.25;
+  }
+  .dd-flow-card {
+    background: rgba(15, 23, 38, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+  }
+  .dd-flow-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .dd-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+  .dd-step b {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.32);
+  }
+  .dd-arrow { color: #475569; font-size: 12px; }
+  .dd-foot-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.10);
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+  .dd-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #cbd5e1;
+  }
+  .dd-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+  }
 </style>
 <script id="ddCleanScript">
 (function(){
@@ -3415,10 +3538,72 @@
     }
   }
 
-  hideInstall();
-  hideCompatBar();
-  document.addEventListener('DOMContentLoaded', function(){ hideInstall(); hideCompatBar(); });
-  new MutationObserver(hideCompatBar).observe(document.documentElement, { childList: true, subtree: true });
+  function showMiniToast(msg){
+    var el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(window.__ddToastT);
+    window.__ddToastT = setTimeout(function(){ el.classList.add('hidden'); }, 2200);
+  }
+
+  function bindDirectShare(){
+    var btn = document.getElementById('openShareAppBtn');
+    if (!btn || btn.dataset.ddDirectShare) return;
+    btn.dataset.ddDirectShare = '1';
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var url = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? (location.origin + location.pathname)
+        : 'https://mdhanraj-7.github.io/directdrop/';
+      if (navigator.share) {
+        navigator.share({ title: 'DirectDrop', url: url }).catch(function(){});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function(){ showMiniToast('Link copied'); }).catch(function(){});
+      } else {
+        prompt('Copy link:', url);
+      }
+    }, true);
+  }
+
+  function mountRichFooter(){
+    var home = document.getElementById('homeView');
+    if (!home || document.getElementById('ddRichFoot')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'ddRichFoot';
+    wrap.className = 'dd-rich-foot';
+    wrap.innerHTML =
+      '<div class="dd-stat-grid">' +
+        '<div class="dd-stat-card"><span class="dd-stat-val">Up to 60 MB/s</span><span class="dd-stat-lbl">Local Wi-Fi P2P</span></div>' +
+        '<div class="dd-stat-card"><span class="dd-stat-val">Lossless</span><span class="dd-stat-lbl">SHA-256 Verified</span></div>' +
+        '<div class="dd-stat-card"><span class="dd-stat-val">No Limit</span><span class="dd-stat-lbl">Direct Storage</span></div>' +
+      '</div>' +
+      '<div class="dd-flow-card">' +
+        '<div class="dd-flow-steps">' +
+          '<span class="dd-step"><b>1</b>Pick Files</span>' +
+          '<span class="dd-arrow">&rarr;</span>' +
+          '<span class="dd-step"><b>2</b>QR / PIN</span>' +
+          '<span class="dd-arrow">&rarr;</span>' +
+          '<span class="dd-step"><b>3</b>Instant P2P</span>' +
+        '</div>' +
+        '<div class="dd-foot-meta">' +
+          '<span class="dd-live-pill"><span class="dd-live-dot"></span>Encrypted WebRTC Ready</span>' +
+          '<span>Auto-Resume Enabled</span>' +
+        '</div>' +
+      '</div>';
+    home.appendChild(wrap);
+  }
+
+  function init(){
+    hideInstall();
+    hideCompatBar();
+    bindDirectShare();
+    mountRichFooter();
+  }
+  init();
+  document.addEventListener('DOMContentLoaded', init);
+  new MutationObserver(function(){ hideCompatBar(); bindDirectShare(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 <!-- DD_CLEAN_UI_END -->
@@ -3478,7 +3663,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "50367d3136";
+  const DD_LOCAL_VER = "b0f8b6791c";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
