@@ -928,8 +928,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=b0f8b6791c">
-<link rel="apple-touch-icon" href="./icon-192.png?v=b0f8b6791c">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=86f5703872">
+<link rel="apple-touch-icon" href="./icon-192.png?v=86f5703872">
 </head>
 <body>
 
@@ -3355,8 +3355,10 @@
   </script>
 
 
+
 <!-- DD_CLEAN_UI_START -->
 <style id="ddCleanUI">
+  *, *::before, *::after { box-sizing: border-box; }
   #headerBackendPill,
   .feature-strip,
   .home-backend-card,
@@ -3372,117 +3374,146 @@
       radial-gradient(120% 55% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 60%),
       radial-gradient(90% 45% at 100% 100%, rgba(59, 130, 246, 0.10), transparent 60%),
       #090e1a !important;
-    min-height: 100dvh;
   }
   .topbar {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    background: rgba(9, 14, 26, 0.78) !important;
+    background: rgba(9, 14, 26, 0.82) !important;
     border-bottom: 1px solid rgba(148, 163, 184, 0.10) !important;
   }
   .topbar-inner { justify-content: space-between; gap: 10px; }
-  #homeView:not(.hidden) {
+
+  /* Strict 1-screen lock on Home (zero vertical swipe/overflow) */
+  html.dd-home-lock, body.dd-home-lock {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    margin: 0 !important;
+  }
+  body.dd-home-lock {
     display: flex !important;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: calc(100dvh - 86px);
-    padding: 16px 0 18px;
-    gap: 20px;
+    flex-direction: column !important;
   }
-  .hero-header { margin: 4px 0 0; text-align: center; }
+  body.dd-home-lock .topbar {
+    flex: 0 0 auto !important;
+    position: relative !important;
+  }
+  body.dd-home-lock main.container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 8px 16px max(12px, env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  body.dd-home-lock #homeView:not(.hidden) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-evenly !important;
+    gap: 10px !important;
+  }
+
+  .hero-header { margin: 0 !important; text-align: center; }
   .hero-header h1 {
-    font-size: clamp(24px, 6.2vw, 32px);
+    font-size: clamp(22px, 5.8vw, 30px) !important;
     letter-spacing: -0.02em;
-    margin-bottom: 6px;
+    margin: 0 0 6px !important;
   }
-  .hero-header p { opacity: 0.72; font-size: 13px; margin: 0; }
-  .action-stack { gap: 14px; }
+  .hero-header p { opacity: 0.72; font-size: 12.5px !important; margin: 0 !important; line-height: 1.4; }
+  .action-stack { gap: 12px !important; margin: 0 !important; }
   .hero-card {
     background: linear-gradient(160deg, rgba(22, 31, 48, 0.92), rgba(13, 20, 34, 0.96)) !important;
     border: 1px solid rgba(148, 163, 184, 0.16) !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-    border-radius: 20px !important;
-    padding: 20px 18px !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    border-radius: 18px !important;
+    padding: 16px 16px !important;
     transition: transform 0.16s ease, border-color 0.16s ease !important;
   }
   .hero-card:active { transform: scale(0.985); }
   #openSendBtn { border-color: rgba(16, 185, 129, 0.28) !important; }
   #openReceiveBtn { border-color: rgba(56, 189, 248, 0.25) !important; }
 
-  /* Rich balanced bottom showcase */
+  /* Compact balanced bottom showcase */
   .dd-rich-foot {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: auto;
-    padding-top: 6px;
+    gap: 10px;
+    margin: 0;
   }
   .dd-stat-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
   .dd-stat-card {
     background: rgba(17, 25, 40, 0.72);
     border: 1px solid rgba(148, 163, 184, 0.12);
     border-radius: 14px;
-    padding: 12px 8px;
+    padding: 10px 6px;
     text-align: center;
   }
   .dd-stat-val {
     display: block;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #34d399;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
   .dd-stat-lbl {
     display: block;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #94a3b8;
-    line-height: 1.25;
+    line-height: 1.2;
   }
   .dd-flow-card {
     background: rgba(15, 23, 38, 0.65);
     border: 1px solid rgba(148, 163, 184, 0.12);
-    border-radius: 16px;
-    padding: 14px 14px 12px;
+    border-radius: 14px;
+    padding: 11px 12px 10px;
   }
   .dd-flow-steps {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    font-size: 12px;
+    gap: 4px;
+    font-size: 11.5px;
     color: #cbd5e1;
   }
   .dd-step {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     font-weight: 500;
   }
   .dd-step b {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 10.5px;
     background: rgba(16, 185, 129, 0.16);
     color: #34d399;
     border: 1px solid rgba(16, 185, 129, 0.32);
   }
-  .dd-arrow { color: #475569; font-size: 12px; }
+  .dd-arrow { color: #475569; font-size: 11px; }
   .dd-foot-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 9px;
+    padding-top: 8px;
     border-top: 1px solid rgba(148, 163, 184, 0.10);
-    font-size: 11.5px;
+    font-size: 11px;
     color: #94a3b8;
   }
   .dd-live-pill {
@@ -3519,6 +3550,14 @@
     try { localStorage.setItem('dd_pwa_installed', '1'); } catch(e){}
     hideInstall();
   });
+
+  function syncHomeLock(){
+    var home = document.getElementById('homeView');
+    var onHome = !!(home && !home.classList.contains('hidden'));
+    document.documentElement.classList.toggle('dd-home-lock', onHome);
+    if (document.body) document.body.classList.toggle('dd-home-lock', onHome);
+    if (onHome) window.scrollTo(0, 0);
+  }
 
   function hideCompatBar(){
     var nodes = document.querySelectorAll('button, a, span, div');
@@ -3600,10 +3639,16 @@
     hideCompatBar();
     bindDirectShare();
     mountRichFooter();
+    syncHomeLock();
+    var home = document.getElementById('homeView');
+    if (home && !home.dataset.ddObs) {
+      home.dataset.ddObs = '1';
+      new MutationObserver(syncHomeLock).observe(home, { attributes: true, attributeFilter: ['class'] });
+    }
   }
   init();
   document.addEventListener('DOMContentLoaded', init);
-  new MutationObserver(function(){ hideCompatBar(); bindDirectShare(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function(){ hideCompatBar(); bindDirectShare(); syncHomeLock(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 <!-- DD_CLEAN_UI_END -->
@@ -3663,7 +3708,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "b0f8b6791c";
+  const DD_LOCAL_VER = "86f5703872";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
