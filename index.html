@@ -928,20 +928,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=86f5703872">
-<link rel="apple-touch-icon" href="./icon-192.png?v=86f5703872">
-
-<style id="dd-update-banner-css">
-.dd-ub{position:fixed!important;top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(calc(100vw - 24px),420px)!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px 12px!important;background:rgba(15,23,36,.95)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;border:1px solid rgba(56,189,248,.38)!important;box-shadow:0 12px 30px rgba(0,0,0,.5)!important;z-index:9999!important;transition:border-radius .18s ease,padding .18s ease!important}
-.dd-ub.dd-ub-row{border-radius:999px!important;padding:8px 10px 8px 16px!important}
-.dd-ub.dd-ub-stack{border-radius:16px!important;padding:12px 14px!important}
-.dd-ub-label{flex:1 1 auto!important;min-width:max-content!important;white-space:nowrap!important;font-size:13.5px!important;font-weight:600!important;line-height:1.3!important;color:#f1f5f9!important}
-.dd-ub-actions{display:inline-flex!important;align-items:center!important;gap:8px!important;flex-shrink:0!important;margin-left:auto!important}
-.dd-ub.dd-ub-stack .dd-ub-actions{width:100%!important;justify-content:flex-end!important;margin-left:0!important}
-.dd-ub-btn{white-space:nowrap!important;padding:7px 14px!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;border-radius:999px!important;margin:0!important}
-.dd-ub.dd-ub-stack .dd-ub-btn{border-radius:10px!important}
-.dd-ub-close{width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0!important;line-height:1!important}
-</style>
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6aa5f0dbdc">
+<link rel="apple-touch-icon" href="./icon-192.png?v=6aa5f0dbdc">
 </head>
 <body>
 
@@ -3665,6 +3653,165 @@
 </script>
 <!-- DD_CLEAN_UI_END -->
 
+
+<script id="md-universal-swipe-back">
+(function () {
+  if (window.__mdSwipeBackReady) return;
+  window.__mdSwipeBackReady = true;
+
+  var inSubView = false;
+  var handlingPop = false;
+  var syncTimer = null;
+
+  var OVERLAY_KEYS = [
+    "modal", "drawer", "sidebar", "popup", "sheet",
+    "overlay", "viewer", "settings", "playlist", "queue",
+    "expanded", "fullscreen", "lightbox", "dialog", "menu"
+  ];
+  var SKIP_TAGS = { BUTTON: 1, A: 1, LI: 1, INPUT: 1, SPAN: 1, SVG: 1, PATH: 1 };
+
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    var st = window.getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function hasOverlayKey(el) {
+    var meta = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+    for (var i = 0; i < OVERLAY_KEYS.length; i++) {
+      if (meta.indexOf(OVERLAY_KEYS[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function findCloseBtnInside(container) {
+    var btns = container.querySelectorAll("button, a, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.disabled || !isVisible(b)) continue;
+      var txt = (b.textContent || "").trim().toLowerCase();
+      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      var cls = (typeof b.className === "string" ? b.className : "").toLowerCase();
+      if (
+        txt === "x" || txt === "×" || txt === "✕" || txt === "close" || txt === "back" ||
+        txt.indexOf("←") !== -1 || aria.indexOf("close") !== -1 || aria.indexOf("back") !== -1 ||
+        cls.indexOf("close") !== -1 || cls.indexOf("back") !== -1
+      ) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function getActiveClosable() {
+    var viewer = document.getElementById("viewerCard");
+    if (viewer && viewer.classList.contains("open") && isVisible(viewer)) {
+      var closeMsg = document.getElementById("closeMsgBtn");
+      return function () { if (closeMsg) closeMsg.click(); else viewer.classList.remove("open"); };
+    }
+    var customRow = document.getElementById("customRow");
+    if (customRow && customRow.classList.contains("open") && isVisible(customRow)) {
+      return function () { customRow.classList.remove("open"); };
+    }
+    var aliasBox = document.getElementById("aliasBox");
+    if (aliasBox && aliasBox.classList.contains("open") && isVisible(aliasBox)) {
+      return function () { aliasBox.classList.remove("open"); };
+    }
+
+    var dialogs = document.querySelectorAll("dialog[open]");
+    for (var d = dialogs.length - 1; d >= 0; d--) {
+      if (isVisible(dialogs[d])) {
+        var dlg = dialogs[d];
+        return function () { dlg.close(); };
+      }
+    }
+
+    var btns = document.querySelectorAll("button, a, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.disabled || !isVisible(b)) continue;
+      var txt = (b.textContent || "").trim().toLowerCase();
+      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      if (
+        txt === "back" || txt.indexOf("←") !== -1 ||
+        txt.indexOf(" back") !== -1 || txt.indexOf("back ") !== -1 ||
+        aria === "back" || aria === "go back"
+      ) {
+        var backBtn = b;
+        return function () { backBtn.click(); };
+      }
+    }
+
+    var panels = document.querySelectorAll(".open, .show, .active, .visible, [aria-modal='true']");
+    for (var p = panels.length - 1; p >= 0; p--) {
+      var el = panels[p];
+      if (SKIP_TAGS[el.tagName] || !isVisible(el)) continue;
+      if (el.getAttribute("aria-modal") === "true" || hasOverlayKey(el)) {
+        var target = el;
+        return function () {
+          var cb = findCloseBtnInside(target);
+          if (cb) { cb.click(); return; }
+          target.classList.remove("open", "show", "active", "visible");
+        };
+      }
+    }
+    return null;
+  }
+
+  function syncState() {
+    if (handlingPop) return;
+    var closable = getActiveClosable();
+    if (closable && !inSubView) {
+      inSubView = true;
+      history.pushState({ mdBackGuard: true }, "");
+    } else if (!closable && inSubView) {
+      inSubView = false;
+      if (history.state && history.state.mdBackGuard) {
+        handlingPop = true;
+        history.back();
+        setTimeout(function () { handlingPop = false; }, 140);
+      }
+    }
+  }
+
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncState, 50);
+  }
+
+  document.addEventListener("click", function () {
+    scheduleSync();
+    setTimeout(syncState, 220);
+  }, true);
+
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(scheduleSync).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class", "style", "open", "hidden", "aria-hidden"],
+      childList: true,
+      subtree: true
+    });
+  }
+
+  window.addEventListener("popstate", function () {
+    if (handlingPop) return;
+    var closeFn = getActiveClosable();
+    if (closeFn) {
+      inSubView = false;
+      handlingPop = true;
+      try { closeFn(); } catch (e) {}
+      setTimeout(function () {
+        handlingPop = false;
+        syncState();
+      }, 120);
+    } else {
+      inSubView = false;
+    }
+  });
+})();
+</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3720,7 +3867,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "86f5703872";
+  const DD_LOCAL_VER = "6aa5f0dbdc";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
@@ -4027,281 +4174,6 @@
   });
 })();
 </script>
-
-<script id="dd-swipe-back-fix">
-(() => {
-  if (window.__ddBackFix) return;
-  window.__ddBackFix = true;
-
-  let inSubView = false;
-  let handlingPop = false;
-
-  function getVisibleBackBtn() {
-    const btns = document.querySelectorAll('button, a, [role="button"]');
-    for (const b of btns) {
-      const txt = (b.textContent || '').trim();
-      const st = window.getComputedStyle(b);
-      if (
-        st.display !== 'none' &&
-        st.visibility !== 'hidden' &&
-        st.opacity !== '0' &&
-        b.offsetParent !== null &&
-        (/\bback\b/i.test(txt) || txt.includes('←'))
-      ) {
-        return b;
-      }
-    }
-    return null;
-  }
-
-  function syncBackState() {
-    if (handlingPop) return;
-    const backBtn = getVisibleBackBtn();
-    if (backBtn && !inSubView) {
-      inSubView = true;
-      history.pushState({ ddSubView: true }, '');
-    } else if (!backBtn && inSubView) {
-      inSubView = false;
-      if (history.state && history.state.ddSubView) {
-        handlingPop = true;
-        history.back();
-        setTimeout(() => { handlingPop = false; }, 120);
-      }
-    }
-  }
-
-  document.addEventListener('click', () => {
-    setTimeout(syncBackState, 60);
-    setTimeout(syncBackState, 220);
-  }, true);
-
-  window.addEventListener('popstate', () => {
-    if (handlingPop) return;
-    const backBtn = getVisibleBackBtn();
-    if (backBtn) {
-      inSubView = false;
-      handlingPop = true;
-      backBtn.click();
-      setTimeout(() => { handlingPop = false; }, 120);
-    } else {
-      inSubView = false;
-    }
-  });
-})();
-</script>
-
-
-<script id="md-universal-swipe-back">
-(function () {
-  if (window.__mdSwipeBackReady) return;
-  window.__mdSwipeBackReady = true;
-
-  var inSubView = false;
-  var handlingPop = false;
-  var syncTimer = null;
-
-  var OVERLAY_KEYS = [
-    "modal", "drawer", "sidebar", "popup", "sheet",
-    "overlay", "viewer", "settings", "playlist", "queue",
-    "expanded", "fullscreen", "lightbox", "dialog", "menu"
-  ];
-  var SKIP_TAGS = { BUTTON: 1, A: 1, LI: 1, INPUT: 1, SPAN: 1, SVG: 1, PATH: 1 };
-
-  function isVisible(el) {
-    if (!el || !el.isConnected) return false;
-    var st = window.getComputedStyle(el);
-    if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
-    var r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-
-  function hasOverlayKey(el) {
-    var meta = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
-    for (var i = 0; i < OVERLAY_KEYS.length; i++) {
-      if (meta.indexOf(OVERLAY_KEYS[i]) !== -1) return true;
-    }
-    return false;
-  }
-
-  function findCloseBtnInside(container) {
-    var btns = container.querySelectorAll("button, a, [role='button']");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.disabled || !isVisible(b)) continue;
-      var txt = (b.textContent || "").trim().toLowerCase();
-      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
-      var cls = (typeof b.className === "string" ? b.className : "").toLowerCase();
-      if (
-        txt === "x" || txt === "×" || txt === "✕" || txt === "close" || txt === "back" ||
-        txt.indexOf("←") !== -1 || aria.indexOf("close") !== -1 || aria.indexOf("back") !== -1 ||
-        cls.indexOf("close") !== -1 || cls.indexOf("back") !== -1
-      ) {
-        return b;
-      }
-    }
-    return null;
-  }
-
-  function getActiveClosable() {
-    var viewer = document.getElementById("viewerCard");
-    if (viewer && viewer.classList.contains("open") && isVisible(viewer)) {
-      var closeMsg = document.getElementById("closeMsgBtn");
-      return function () { if (closeMsg) closeMsg.click(); else viewer.classList.remove("open"); };
-    }
-    var customRow = document.getElementById("customRow");
-    if (customRow && customRow.classList.contains("open") && isVisible(customRow)) {
-      return function () { customRow.classList.remove("open"); };
-    }
-    var aliasBox = document.getElementById("aliasBox");
-    if (aliasBox && aliasBox.classList.contains("open") && isVisible(aliasBox)) {
-      return function () { aliasBox.classList.remove("open"); };
-    }
-
-    var dialogs = document.querySelectorAll("dialog[open]");
-    for (var d = dialogs.length - 1; d >= 0; d--) {
-      if (isVisible(dialogs[d])) {
-        var dlg = dialogs[d];
-        return function () { dlg.close(); };
-      }
-    }
-
-    var btns = document.querySelectorAll("button, a, [role='button']");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.disabled || !isVisible(b)) continue;
-      var txt = (b.textContent || "").trim().toLowerCase();
-      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
-      if (
-        txt === "back" || txt.indexOf("←") !== -1 ||
-        txt.indexOf(" back") !== -1 || txt.indexOf("back ") !== -1 ||
-        aria === "back" || aria === "go back"
-      ) {
-        var backBtn = b;
-        return function () { backBtn.click(); };
-      }
-    }
-
-    var panels = document.querySelectorAll(".open, .show, .active, .visible, [aria-modal='true']");
-    for (var p = panels.length - 1; p >= 0; p--) {
-      var el = panels[p];
-      if (SKIP_TAGS[el.tagName] || !isVisible(el)) continue;
-      if (el.getAttribute("aria-modal") === "true" || hasOverlayKey(el)) {
-        var target = el;
-        return function () {
-          var cb = findCloseBtnInside(target);
-          if (cb) { cb.click(); return; }
-          target.classList.remove("open", "show", "active", "visible");
-        };
-      }
-    }
-    return null;
-  }
-
-  function syncState() {
-    if (handlingPop) return;
-    var closable = getActiveClosable();
-    if (closable && !inSubView) {
-      inSubView = true;
-      history.pushState({ mdBackGuard: true }, "");
-    } else if (!closable && inSubView) {
-      inSubView = false;
-      if (history.state && history.state.mdBackGuard) {
-        handlingPop = true;
-        history.back();
-        setTimeout(function () { handlingPop = false; }, 140);
-      }
-    }
-  }
-
-  function scheduleSync() {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncState, 50);
-  }
-
-  document.addEventListener("click", function () {
-    scheduleSync();
-    setTimeout(syncState, 220);
-  }, true);
-
-  if (window.MutationObserver && document.body) {
-    new MutationObserver(scheduleSync).observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class", "style", "open", "hidden", "aria-hidden"],
-      childList: true,
-      subtree: true
-    });
-  }
-
-  window.addEventListener("popstate", function () {
-    if (handlingPop) return;
-    var closeFn = getActiveClosable();
-    if (closeFn) {
-      inSubView = false;
-      handlingPop = true;
-      try { closeFn(); } catch (e) {}
-      setTimeout(function () {
-        handlingPop = false;
-        syncState();
-      }, 120);
-    } else {
-      inSubView = false;
-    }
-  });
-})();
-</script>
-
-<script id="dd-update-banner-js">
-(()=>{if(window.__ddUbFix)return;window.__ddUbFix=1;
-const ro=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>fit(e.target))):null;
-function fit(el){
-  if(!el||!el.classList.contains("dd-ub"))return;
-  if(el.style.display==="none"||getComputedStyle(el).display==="none"){el.classList.remove("dd-ub","dd-ub-row","dd-ub-stack");return;}
-  const lbl=el.querySelector(".dd-ub-label"),act=el.querySelector(".dd-ub-actions");
-  if(!lbl||!act)return;
-  const wrapped=Math.abs(act.getBoundingClientRect().top-lbl.getBoundingClientRect().top)>12||el.getBoundingClientRect().height>60;
-  el.classList.toggle("dd-ub-stack",wrapped);
-  el.classList.toggle("dd-ub-row",!wrapped);
-}
-function enhance(el){
-  if(!el||el.nodeType!==1||el.tagName==="BODY"||el.tagName==="HTML")return;
-  const st=getComputedStyle(el);
-  if(st.display==="none"||st.visibility==="hidden")return;
-  if(el.dataset.ddUbDone){el.classList.add("dd-ub");fit(el);return;}
-  if(st.position!=="fixed"&&st.position!=="sticky")return;
-  const r=el.getBoundingClientRect();
-  if(r.height>260||r.width<100)return;
-  const btns=[...el.querySelectorAll("button,a")];
-  const updBtn=btns.find(b=>/update|reload|refresh/i.test((b.textContent||"").trim()));
-  if(!updBtn)return;
-  const txt=(el.textContent||"").toLowerCase();
-  if(!/update|new version|naya/.test(txt))return;
-  const clsBtn=btns.find(b=>b!==updBtn&&/^[x×✕]$|close|dismiss|later/i.test((b.textContent||"").trim()));
-  const clone=el.cloneNode(true);
-  clone.querySelectorAll("button,a").forEach(b=>b.remove());
-  const labelText=clone.textContent.replace(/\s+/g," ").trim()||"New Update Available";
-  const lbl=document.createElement("span");
-  lbl.className="dd-ub-label";
-  lbl.textContent=labelText;
-  const act=document.createElement("div");
-  act.className="dd-ub-actions";
-  updBtn.classList.add("dd-ub-btn");
-  act.appendChild(updBtn);
-  if(clsBtn){clsBtn.classList.add("dd-ub-close");act.appendChild(clsBtn);}
-  while(el.firstChild)el.removeChild(el.firstChild);
-  el.append(lbl,act);
-  el.dataset.ddUbDone="1";
-  el.classList.add("dd-ub","dd-ub-row");
-  ro&&ro.observe(el);
-  requestAnimationFrame(()=>fit(el));
-}
-let tm;
-const scan=()=>{document.querySelectorAll("body *").forEach(el=>{if(el.dataset.ddUbDone||el.querySelector("button"))enhance(el);});};
-const sched=()=>{clearTimeout(tm);tm=setTimeout(scan,40);};
-document.readyState==="loading"?document.addEventListener("DOMContentLoaded",scan):scan();
-addEventListener("resize",()=>document.querySelectorAll(".dd-ub").forEach(fit));
-window.MutationObserver&&document.body&&new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class","hidden"]});
-})();
-</script>
 </body>
 </html><script>(function(){
   var st = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -4367,5 +4239,3 @@ window.MutationObserver&&document.body&&new MutationObserver(sched).observe(docu
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
 })();</script>
-
-<!-- dd-build:1797828798 -->
