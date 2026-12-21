@@ -1,3 +1,4 @@
+// curve-ui-ts: 1797828305
 // swipe-back-ts: 1797827276
 const CACHE = "directdrop-gh-pwa-86f5703872";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./heic2any.min.js"];
