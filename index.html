@@ -425,6 +425,25 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+<style id="ddNoRefreshFix">
+  html, body, .app { overscroll-behavior: none !important; overscroll-behavior-y: none !important; }
+  #viewHome { gap: 11px; }
+  #viewHome .hero { padding: 4px 4px 2px; }
+  #viewHome .action-card { padding: 16px 16px; }
+  #viewHome .home-bottom { padding-top: 8px; }
+</style>
+<script id="ddNoRefreshJs">(function(){
+  var sy = 0;
+  document.addEventListener('touchstart', function(e){
+    if (e.touches && e.touches.length === 1) sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e){
+    if (!e.touches || e.touches.length !== 1) return;
+    if ((e.touches[0].clientY - sy) > 8 && window.scrollY <= 0 && !e.target.closest('textarea')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+})();</script>
 
 <!-- DD_GH_PWA_V2 -->
 <meta name="theme-color" content="#0b0d12">
@@ -432,8 +451,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7f1b895458">
-<link rel="apple-touch-icon" href="./icon-192.png?v=7f1b895458">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9fc3781da6">
+<link rel="apple-touch-icon" href="./icon-192.png?v=9fc3781da6">
 </head>
 <body>
 <div class="app">
@@ -2860,7 +2879,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "7f1b895458";
+  const DD_LOCAL_VER = "9fc3781da6";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
