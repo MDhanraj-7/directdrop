@@ -588,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=dff1eb9fd2">
-<link rel="apple-touch-icon" href="./icon-192.png?v=dff1eb9fd2">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=a57833b2d2">
+<link rel="apple-touch-icon" href="./icon-192.png?v=a57833b2d2">
 </head>
 <body>
 <div class="app">
@@ -3178,6 +3178,81 @@
   window.addEventListener('load', bindDirectShare);
   setTimeout(bindDirectShare, 200);
 })();</script>
+<script id="ddSmartUpdater">(function(){
+  var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (!isHttp) return;
+  var KEY = 'dd_applied_version';
+  var bannerShown = false;
+
+  function clearAndRestart(newVer){
+    try { localStorage.setItem(KEY, newVer); } catch(e){}
+    var tasks = [];
+    try {
+      if (window.caches && caches.keys) {
+        tasks.push(caches.keys().then(function(ks){
+          return Promise.all(ks.map(function(k){ return caches.delete(k); }));
+        }));
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+          return Promise.all(rs.map(function(r){ return r.update().catch(function(){}); }));
+        }));
+      }
+    } catch(e){}
+    Promise.all(tasks).finally(function(){
+      var u = new URL(location.href);
+      u.searchParams.set('v', newVer);
+      location.replace(u.toString());
+    });
+  }
+
+  function showUpdateBar(newVer){
+    if (bannerShown) return;
+    bannerShown = true;
+    var old = document.getElementById('ddSmartUpdBar');
+    if (old) old.remove();
+    var bar = document.createElement('div');
+    bar.id = 'ddSmartUpdBar';
+    bar.className = 'dd-upd-banner';
+    bar.innerHTML = '<span class="dd-upd-dot"></span>'
+      + '<span class="dd-upd-text">New update available</span>'
+      + '<button type="button" class="dd-upd-btn" id="ddSmartUpdBtn">Update</button>'
+      + '<button type="button" class="dd-upd-close" id="ddSmartUpdClose">\u00d7</button>';
+    document.body.appendChild(bar);
+    document.getElementById('ddSmartUpdBtn').onclick = function(){
+      this.textContent = 'Updating...';
+      this.disabled = true;
+      clearAndRestart(newVer);
+    };
+    document.getElementById('ddSmartUpdClose').onclick = function(){
+      bar.style.setProperty('display', 'none', 'important');
+    };
+  }
+
+  function check(){
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if (!data) return;
+        var remoteVer = String(data.version || data.v || data.build || '');
+        if (!remoteVer) return;
+        var curVer = '';
+        try { curVer = localStorage.getItem(KEY) || ''; } catch(e){}
+        if (!curVer) {
+          // First run: save current version so it doesn't spam on every reopen
+          try { localStorage.setItem(KEY, remoteVer); } catch(e){}
+          return;
+        }
+        if (remoteVer !== curVer) {
+          showUpdateBar(remoteVer);
+        }
+      })
+      .catch(function(){});
+  }
+
+  window.addEventListener('load', function(){ setTimeout(check, 2000); });
+  setInterval(check, 60000); // Detect live updates while standalone app is running
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3233,7 +3308,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "dff1eb9fd2";
+  const DD_LOCAL_VER = "a57833b2d2";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
@@ -3542,67 +3617,4 @@
 </script>
 </body>
 </html>
-<script>(function(){
-  var st = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  var url = location.origin + location.pathname;
-  function hideInst(){
-    if (!st) return;
-    document.querySelectorAll('button,a').forEach(function(el){
-      var t = (el.textContent || '').trim().toLowerCase();
-      if (t === 'download app' || t === 'install app') el.style.display = 'none';
-    });
-  }
-  function toast(m){
-    var d = document.getElementById('ddToast');
-    if (!d){ d = document.createElement('div'); d.id = 'ddToast';
-      d.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b0d12;color:#f8fafc;border:1px solid #38bdf8;border-radius:999px;padding:8px 14px;font:700 12px system-ui';
-      document.body.appendChild(d);
-    }
-    d.textContent = m; d.style.display = 'block';
-    clearTimeout(d._t); d._t = setTimeout(function(){ d.style.display = 'none'; }, 2200);
-  }
-  function openSheet(){
-    if (document.getElementById('ddSheet')) return;
-    var ov = document.createElement('div'); ov.id = 'ddSheet';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px';
-    ov.innerHTML = '<div style="width:min(400px,100%);background:#0b0d12;border:1px solid rgba(56,189,248,.45);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#f8fafc;font:600 13px system-ui">'
-      + '<div style="font-weight:800">Share DirectDrop</div>'
-      + '<button id="ddShSys" style="padding:10px;border-radius:10px;border:0;background:#38bdf8;color:#06121c;font-weight:800">Share</button>'
-      + '<button id="ddShCpy" style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#121722;color:#f8fafc;font-weight:700">Copy Link</button>'
-      + '<button id="ddShCls" style="padding:8px;border-radius:10px;border:0;background:transparent;color:#94a3b8">Cancel</button></div>';
-    document.body.appendChild(ov);
-    ov.querySelector('#ddShCls').onclick = function(){ ov.remove(); };
-    ov.querySelector('#ddShCpy').onclick = function(){
-      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-        .then(function(){ toast('Link copied'); }).catch(function(){ prompt('Copy link:', url); });
-      ov.remove();
-    };
-    ov.querySelector('#ddShSys').onclick = function(){
-      ov.remove();
-      if (navigator.share) navigator.share({ title: 'DirectDrop', url: url }).catch(function(){});
-      else toast('Use Copy Link');
-    };
-    ov.addEventListener('click', function(e){ if (e.target === ov) ov.remove(); });
-  }
-  function wire(){
-    document.querySelectorAll('button,a').forEach(function(el){
-      var t = (el.textContent || '').trim().toLowerCase();
-      if (t === 'share app' && !el.dataset.ddSh){
-        el.dataset.ddSh = '1';
-        el.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openSheet(); }, true);
-      }
-    });
-  }
-  var dp = null;
-  window.addEventListener('beforeinstallprompt', function(e){
-    if (st) return;
-    e.preventDefault(); dp = e;
-    if (!sessionStorage.getItem('dd_ip_shown')){
-      sessionStorage.setItem('dd_ip_shown', '1');
-      setTimeout(function(){ if (dp) dp.prompt().catch(function(){}); }, 500);
-    }
-  });
-  function run(){ hideInst(); wire(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
-  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
-})();</script>
+// disabled: direct OS share handled in directdrop.html
