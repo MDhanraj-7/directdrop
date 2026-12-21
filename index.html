@@ -63,7 +63,6 @@
     padding: max(14px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
   }
 
-  /* Header */
   header.topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 8px 4px 16px; border-bottom: 1px solid var(--border);
@@ -114,13 +113,11 @@
   .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: var(--border-strong); }
   .btn-ghost:active { transform: scale(0.97); }
 
-  /* Views */
   main { flex: 1; display: flex; flex-direction: column; padding-top: 20px; }
   .view { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.24s ease; }
   .view.active { display: flex; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Home Hero */
   .hero { text-align: center; padding: 14px 6px 6px; }
   .orbit-wrap {
     width: 68px; height: 68px; margin: 0 auto 14px; position: relative;
@@ -151,7 +148,6 @@
     margin: 8px auto 0; max-width: 340px; font-size: 13.5px; color: var(--text-dim);
   }
 
-  /* Home Action Cards */
   .action-stack { display: grid; gap: 13px; margin-top: 8px; }
   .action-card {
     appearance: none; width: 100%; text-align: left; cursor: pointer;
@@ -190,7 +186,6 @@
     font-size: 11.5px; color: var(--text-faint); letter-spacing: 0.04em;
   }
 
-  /* Subview Header */
   .subhead {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
@@ -202,7 +197,6 @@
   .back-btn:hover { color: var(--text); }
   .sub-title { font-family: var(--serif); font-size: 20px; font-weight: 700; margin: 0; }
 
-  /* Panels & Cards */
   .card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 18px;
@@ -213,7 +207,6 @@
     display: flex; align-items: center; justify-content: space-between;
   }
 
-  /* Dropzone & Pickers */
   .dropzone {
     border: 1.5px dashed rgba(229,192,123,0.32); border-radius: 14px;
     background: rgba(229,192,123,0.03); padding: 20px 14px; text-align: center;
@@ -250,7 +243,6 @@
   }
   .hint-tiny { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; }
 
-  /* Transfer Pass (Notched Ticket) */
   .pass-card {
     background: linear-gradient(170deg, #171E2C, #121722);
     border: 1px solid var(--border-strong); border-radius: var(--radius);
@@ -277,7 +269,6 @@
   .pin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 420px) { .pin-actions { justify-content: center; } }
 
-  /* Receiver PIN Keycaps */
   .pin-inputs {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 300px; margin: 4px auto 14px;
   }
@@ -291,7 +282,6 @@
   }
   .pin-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(229,192,123,0.16); }
 
-  /* QR Scanner Viewfinder */
   .scanner-box {
     display: none; position: relative; border-radius: 14px; overflow: hidden;
     background: #000; border: 1px solid var(--border-strong); margin-top: 12px;
@@ -310,7 +300,6 @@
     border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
   }
 
-  /* Banners */
   .banner {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
     padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 500;
@@ -320,7 +309,6 @@
   .banner.reconnecting { background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
   .banner.error { background: var(--rose-soft); border: 1px solid rgba(251,113,133,0.35); color: #FDA4AF; }
 
-  /* Telemetry Strip */
   .stats-grid {
     display: none; grid-template-columns: repeat(3, 1fr); gap: 8px;
   }
@@ -335,7 +323,6 @@
   }
   .stat-key { font-size: 10.5px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
 
-  /* File List */
   .file-list { display: flex; flex-direction: column; gap: 9px; }
   .file-item {
     background: #101520; border: 1px solid var(--border); border-radius: 13px;
@@ -375,7 +362,6 @@
   }
   .rm-btn:hover { color: var(--rose); }
 
-  /* Storage Row */
   .storage-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 11px 14px; border-radius: 12px; background: #101520; border: 1px solid var(--border);
@@ -383,7 +369,6 @@
   }
   .storage-row strong { color: var(--text); }
 
-  /* P2P Note */
   .note-row { display: flex; gap: 8px; }
   .note-input {
     flex: 1; background: #0D111A; border: 1px solid var(--border); border-radius: 10px;
@@ -397,7 +382,6 @@
     word-break: break-word;
   }
 
-  /* Offline Hotspot Drawer */
   details.drawer {
     background: rgba(255,255,255,0.02); border: 1px solid var(--border);
     border-radius: 13px; padding: 11px 14px;
@@ -414,7 +398,6 @@
     color: var(--text-dim); font-family: var(--mono); font-size: 11px; padding: 9px;
   }
 
-  /* Modal */
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 50;
     background: rgba(5, 7, 11, 0.76); backdrop-filter: blur(8px);
@@ -430,7 +413,6 @@
   .modal-head { display: flex; align-items: center; justify-content: space-between; }
   .modal-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; }
 
-  /* Toast */
   .toast {
     position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
     background: #1C2434; color: var(--text); border: 1px solid var(--border-strong);
@@ -447,8 +429,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=ffad39575d">
-<link rel="apple-touch-icon" href="./icon-192.png?v=ffad39575d">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=90337fb5bd">
+<link rel="apple-touch-icon" href="./icon-192.png?v=90337fb5bd">
 </head>
 <body>
 <div class="app">
@@ -522,7 +504,7 @@
         </button>
       </div>
 
-      <div class="home-foot">Original quality • Unlimited GB • Auto-resume</div>
+      <div class="home-foot">Original quality • no limit gb • Auto-resume</div>
     </section>
 
     <!-- SEND VIEW -->
@@ -686,10 +668,8 @@
 (() => {
   'use strict';
 
-  /* Snapshot pristine source before any DOM mutations */
   const CLEAN_APP_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-  /* Hide any external build-injected compat controls */
   function hideCompatBar() {
     ['ddCompatToggle', 'ddCheckFile', 'ddFull'].forEach((id) => {
       const el = document.getElementById(id);
@@ -707,7 +687,6 @@
   setTimeout(hideCompatBar, 120);
   setTimeout(hideCompatBar, 600);
 
-  /* Helpers */
   const $ = (id) => document.getElementById(id);
   let toastTimer = null;
   function toast(msg) {
@@ -759,7 +738,6 @@
     } catch { return false; }
   }
 
-  /* Dynamic inline manifest for standalone installs */
   (function injectManifest() {
     try {
       if (document.querySelector('link[rel="manifest"]')) return;
@@ -819,14 +797,13 @@
       return res.slice(data.length);
     }
 
-    // Version table (ECC-L): [ver, size, dataCodewords, ecCodewords, alignCoords]
     const VERS = [
       [1, 21, 19, 7, []],
       [2, 25, 34, 10, [6, 18]],
       [3, 29, 55, 15, [6, 22]],
       [4, 33, 80, 20, [6, 26]],
       [5, 37, 108, 26, [6, 30]],
-      [6, 41, 136, 36, [6, 34]] // V6-L uses 2 blocks of (68,18) -> handled below
+      [6, 41, 136, 36, [6, 34]]
     ];
 
     function makeSvg(text) {
@@ -835,10 +812,9 @@
       if (!spec) spec = VERS[4];
       const [ver, N, dcw, ecw, aligns] = spec;
 
-      // Build bitstream
       const bits = [];
       const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-      push(0b0100, 4); // Byte mode
+      push(0b0100, 4);
       push(bytes.length, 8);
       for (const b of bytes) push(b, 8);
       for (let i = 0; i < 4 && bits.length < dcw * 8; i++) bits.push(0);
@@ -887,16 +863,12 @@
       for (let i = 0; i < 8; i++) { setF(8, N - 1 - i, 0); setF(N - 1 - i, 8, 0); }
 
       if (aligns.length) {
-        const [a, b] = aligns;
-        const pts = [[b, b]];
-        for (const [ar, ac] of pts) {
-          for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
-            setF(ar + r, ac + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
-          }
+        const [, b] = aligns;
+        for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+          setF(b + r, b + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
         }
       }
 
-      // Place data bits with mask 0 ((r + c) % 2 === 0)
       let bitIdx = 0;
       const totalBits = codewords.length * 8;
       for (let col = N - 1; col >= 1; col -= 2) {
@@ -919,7 +891,6 @@
         }
       }
 
-      // Format info for ECC-L (01) + Mask 0 (000) -> 01000 -> 15-bit BCH + XOR 0x5412 = 0x77C4
       const fmt = 0x77C4;
       const getFBit = (i) => (fmt >> i) & 1;
       for (let i = 0; i <= 5; i++) mat[8][i] = getFBit(14 - i);
@@ -1007,7 +978,7 @@
       }
     }
     const hashers = new Map();
-    setInterval(() => postMessage({ t: 'tick', now: Date.now() }), 1000);
+    setInterval(() => postMessage({ t: 'tick', now: Date.now() }), 2000);
     onmessage = (e) => {
       const m = e.data;
       if(m.t === 'init') hashers.set(m.id, new Sha256());
@@ -1039,7 +1010,7 @@
           }
         };
       } catch {
-        setInterval(() => this.onTick(Date.now()), 1000);
+        setInterval(() => this.onTick(Date.now()), 2000);
       }
     }
     initHash(id) { if (this.w) this.w.postMessage({ t: 'init', id }); }
@@ -1145,7 +1116,7 @@
   })();
 
   /* =====================================================================
-     INDEXEDDB CHUNK RESUME STORE
+     BATCHED INDEXEDDB CHUNK RESUME STORE (High-Speed Transactions)
      ===================================================================== */
   const ResumeDB = (() => {
     let dbp = null;
@@ -1165,12 +1136,14 @@
       return dbp;
     }
     return {
-      async put(key, ab) {
+      async putBatch(items) {
+        if (!items.length) return;
         try {
           const db = await open();
           return await new Promise((res, rej) => {
             const tx = db.transaction('chunks', 'readwrite');
-            tx.objectStore('chunks').put(ab, key);
+            const store = tx.objectStore('chunks');
+            for (const [k, ab] of items) store.put(ab, k);
             tx.oncomplete = () => res();
             tx.onerror = () => rej(tx.error);
           });
@@ -1269,7 +1242,7 @@
         const type = hdr0 >> 4;
         const body = this.buf.slice(idx, idx + val);
         this.buf = this.buf.slice(idx + val);
-        if (type === 2) { // CONNACK
+        if (type === 2) {
           this.onState(true);
           const pid = this.pktId++;
           const pl = [(pid >> 8) & 255, pid & 255, ...this.strBytes(this.topic), 0];
@@ -1278,7 +1251,7 @@
           this.pingTimer = setInterval(() => {
             if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xC0, 0]));
           }, 20000);
-        } else if (type === 3) { // PUBLISH
+        } else if (type === 3) {
           const tlen = (body[0] << 8) | body[1];
           const qos = (hdr0 >> 1) & 3;
           let off = 2 + tlen;
@@ -1309,7 +1282,7 @@
   }
 
   /* =====================================================================
-     MULTI-TRANSPORT SILENT SIGNALING HUB (ntfy.sh + MQTT WSS + Local Bridge)
+     MULTI-TRANSPORT SIGNALING HUB (Fresh-Timestamp Filtered)
      ===================================================================== */
   class SignalHub {
     constructor(room, peerId, onSignal, onNetChange) {
@@ -1317,14 +1290,13 @@
       this.peerId = peerId;
       this.onSignal = onSignal;
       this.onNetChange = onNetChange;
-      this.topic = 'dd_room_v6_' + room;
+      this.topic = 'dd_room_v7_' + room;
       this.seen = new Set();
       this.frags = new Map();
       this.closed = false;
       this.transports = { ntfy: false, mqtt: false };
-      this.lastPoll = Math.floor(Date.now() / 1000) - 25;
+      this.lastPoll = Math.floor(Date.now() / 1000) - 5;
 
-      // 1. Same-device tab bridge
       try {
         this.bc = new BroadcastChannel(this.topic);
         this.bc.onmessage = (e) => this.ingest(e.data);
@@ -1334,10 +1306,8 @@
       };
       window.addEventListener('storage', this.lsHandler);
 
-      // 2. ntfy.sh HTTPS SSE + fallback polling
       this.startNtfy();
 
-      // 3. MQTT over WSS (dual brokers)
       this.mqtts = [
         new MqttWss('wss://broker.emqx.io:8084/mqtt', 'directdrop/' + this.topic, (t) => this.ingest(t), (ok) => {
           this.transports.mqtt = ok || this.transports.mqtt;
@@ -1350,14 +1320,13 @@
     }
 
     notifyNet() {
-      const ok = this.transports.ntfy || this.transports.mqtt;
-      this.onNetChange(ok);
+      this.onNetChange(this.transports.ntfy || this.transports.mqtt);
     }
 
     startNtfy() {
       const base = 'https://ntfy.sh/' + encodeURIComponent(this.topic);
       try {
-        this.es = new EventSource(base + '/sse?since=30s');
+        this.es = new EventSource(base + '/sse?since=5s');
         this.es.onopen = () => { this.transports.ntfy = true; this.notifyNet(); };
         this.es.onmessage = (ev) => {
           try {
@@ -1365,7 +1334,7 @@
             if (obj && obj.event === 'message' && obj.message) this.ingest(obj.message);
           } catch {}
         };
-        this.es.onerror = () => { /* polling keeps running */ };
+        this.es.onerror = () => {};
       } catch {}
 
       const poll = async () => {
@@ -1388,7 +1357,7 @@
         } catch {}
       };
       poll();
-      this.pollTimer = setInterval(poll, 2800);
+      this.pollTimer = setInterval(poll, 3200);
     }
 
     ingest(raw) {
@@ -1417,11 +1386,12 @@
 
     send(payload) {
       if (this.closed) return;
-      const serialized = JSON.stringify(payload);
+      const stamped = { ...payload, ts: Date.now() };
+      const serialized = JSON.stringify(stamped);
       const frames = [];
       const MAX = 1350;
       if (serialized.length <= MAX) {
-        frames.push(JSON.stringify({ id: genId(9), from: this.peerId, p: payload }));
+        frames.push(JSON.stringify({ id: genId(9), from: this.peerId, p: stamped }));
       } else {
         const mid = genId(8);
         const total = Math.ceil(serialized.length / MAX);
@@ -1453,28 +1423,36 @@
   }
 
   /* =====================================================================
-     WEBRTC 5-CHANNEL STRIPED TURBO ENGINE + AUTO-RESUME
+     WEBRTC 4-LANE STRIPED ENGINE (SCTP-SAFE CHUNKS + ICE QUEUE + RESUME)
      ===================================================================== */
   const ICE_CFG = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
       { urls: 'stun:stun.cloudflare.com:3478' }
     ],
     iceCandidatePoolSize: 6
   };
   const LANES = 4;
-  const CHUNK_SIZE = 262144; // 256 KB raw chunks
-  const HIGH_WATER = 4 * 1024 * 1024; // 4 MB per lane (16 MB aggregate)
-  const LOW_WATER = 512 * 1024;
   const HEADER_BYTES = 12; // [fileIdx:u16, flags:u16, offHi:u32, offLo:u32]
+  const SAFE_CHUNK_CAP = 65520; // 65520 + 12 = 65532 < 65536 universal SCTP limit
+  const HIGH_WATER = 1024 * 1024; // 1 MB per lane (4 MB aggregate — fast without choking ctrl)
+  const LOW_WATER = 256 * 1024;
+
+  function getSafeChunkSize(pc) {
+    let maxMsg = 65536;
+    try {
+      if (pc && pc.sctp && pc.sctp.maxMessageSize && pc.sctp.maxMessageSize > 1024) {
+        maxMsg = Math.min(pc.sctp.maxMessageSize, 65536);
+      }
+    } catch {}
+    return Math.max(16384, Math.min(SAFE_CHUNK_CAP, maxMsg - HEADER_BYTES));
+  }
 
   function tuneSdp(sdp) {
     if (!sdp) return sdp;
-    let out = sdp.replace(/a=max-message-size:\d+/g, 'a=max-message-size:262144');
-    if (!/a=max-message-size:/.test(out)) {
-      out = out.replace(/(a=sctp-port:\d+)/, '$1\r\na=max-message-size:262144');
-    }
+    let out = sdp;
     if (!/b=AS:/.test(out)) {
       out = out.replace(/(m=application[^\r\n]+)/, '$1\r\nb=AS:1000000\r\nb=TIAS:1000000000');
     }
@@ -1507,24 +1485,29 @@
     return '';
   }
 
-  /* App State */
   const state = {
-    role: 'home', // home | send | recv
+    role: 'home',
     peerId: genId(10),
     pin: '',
     hub: null,
     pc: null,
     ctrl: null,
     lanes: [],
+    pendingIce: [],
+    activeSid: '',
+    answeredOid: '',
+    offerInFlight: false,
+    offerTs: 0,
     connected: false,
     reconnecting: false,
-    lastPong: 0,
-    sendFiles: [], // { file, name, size, type, dims, sent, done, sha }
+    disconnectGraceTimer: null,
+    manifestRetryTimer: null,
+    lastActivity: 0,
+    sendFiles: [],
     sending: false,
-    sendPaused: false,
     sendStartTs: 0,
     sendBytesSession: 0,
-    recvFiles: new Map(), // idx -> { idx, name, size, type, received, chunksMem, idbPrefix, dirWritable, done, sha, verified, blobUrl, fileObj, nextExpected, pendingMap }
+    recvFiles: new Map(),
     recvOrder: [],
     dirHandle: null,
     recvStartTs: 0,
@@ -1556,13 +1539,17 @@
     if (state.ctrl && state.ctrl.readyState === 'open') {
       try { state.ctrl.send(JSON.stringify({ t: 'ping', ts: now })); } catch {}
     }
-    if (state.lastPong && now - state.lastPong > 4500 && !state.reconnecting) {
+    if (state.lastActivity && now - state.lastActivity > 15000 && !state.reconnecting) {
       triggerReconnect();
     }
   });
 
   function cleanupPeer() {
     state.connected = false;
+    state.offerInFlight = false;
+    state.pendingIce = [];
+    clearTimeout(state.disconnectGraceTimer);
+    clearTimeout(state.manifestRetryTimer);
     try { if (state.ctrl) state.ctrl.close(); } catch {}
     state.lanes.forEach((l) => { try { l.close(); } catch {} });
     state.ctrl = null;
@@ -1573,14 +1560,16 @@
 
   function leaveSession() {
     stopScanner();
+    clearInterval(state._helloTimer);
     cleanupPeer();
     if (state.hub) { state.hub.close(); state.hub = null; }
     BackgroundShield.disarm();
     state.sending = false;
     state.reconnecting = false;
+    state.activeSid = '';
+    state.answeredOid = '';
   }
 
-  /* Navigation */
   function showView(v) {
     if (v === 'home') leaveSession();
     state.role = v;
@@ -1590,6 +1579,32 @@
     if (v === 'recv') { $('viewRecv').classList.add('active'); initRecvView(); }
   }
 
+  async function flushPendingIce(pc) {
+    const q = state.pendingIce.splice(0);
+    for (const c of q) {
+      try { await pc.addIceCandidate(c); } catch {}
+    }
+  }
+
+  function handlePcStateChange(pc) {
+    if (pc !== state.pc) return;
+    const s = pc.connectionState;
+    if (s === 'connected') {
+      clearTimeout(state.disconnectGraceTimer);
+      state.lastActivity = Date.now();
+    } else if (s === 'disconnected') {
+      clearTimeout(state.disconnectGraceTimer);
+      state.disconnectGraceTimer = setTimeout(() => {
+        if (state.pc === pc && (pc.connectionState === 'disconnected' || pc.connectionState === 'failed')) {
+          triggerReconnect();
+        }
+      }, 3500);
+    } else if (s === 'failed') {
+      clearTimeout(state.disconnectGraceTimer);
+      triggerReconnect();
+    }
+  }
+
   /* =====================================================================
      SEND FLOW
      ===================================================================== */
@@ -1597,9 +1612,9 @@
     cleanupPeer();
     if (state.hub) state.hub.close();
     if (!keepPin || !state.pin) state.pin = genPin();
+    state.activeSid = '';
     $('sendPinDisplay').textContent = state.pin;
-    const qrPayload = 'DD6:' + state.pin;
-    $('qrMount').innerHTML = QR.makeSvg(qrPayload);
+    $('qrMount').innerHTML = QR.makeSvg('DD7:' + state.pin);
     setBanner('send', '', '');
     $('sendPeerBadge').textContent = 'Scan or enter PIN';
 
@@ -1609,26 +1624,47 @@
   }
 
   async function handleSendSignal(msg) {
+    if (msg.ts && Date.now() - msg.ts > 25000) return;
+
     if (msg.t === 'hello') {
+      const sid = msg.sid || 'default';
+      if (state.connected && state.activeSid === sid) return;
+      if (state.offerInFlight && state.activeSid === sid && Date.now() - state.offerTs < 9000) return;
+      state.activeSid = sid;
+      state.offerInFlight = true;
+      state.offerTs = Date.now();
       BackgroundShield.arm('Connecting peer…');
-      await startOffer();
+      setBanner('send', 'reconnecting', 'Pairing with receiver…');
+      await startOffer(false, sid);
     } else if (msg.t === 'answer' && state.pc) {
+      if (msg.sid && state.activeSid && msg.sid !== state.activeSid) return;
+      if (state.pc.signalingState !== 'have-local-offer') return;
       try {
         await state.pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp });
+        await flushPendingIce(state.pc);
       } catch {}
     } else if (msg.t === 'ice' && state.pc && msg.c) {
-      try { await state.pc.addIceCandidate(msg.c); } catch {}
+      if (msg.sid && state.activeSid && msg.sid !== state.activeSid) return;
+      if (state.pc.remoteDescription) {
+        try { await state.pc.addIceCandidate(msg.c); } catch {}
+      } else {
+        state.pendingIce.push(msg.c);
+      }
     }
   }
 
-  async function startOffer(forOffline = false) {
+  async function startOffer(forOffline = false, sid = '') {
     cleanupPeer();
+    state.activeSid = sid;
+    state.offerInFlight = true;
+    state.offerTs = Date.now();
+
     const pc = new RTCPeerConnection(ICE_CFG);
     state.pc = pc;
 
     const ctrl = pc.createDataChannel('dd-ctrl', { ordered: true });
     state.ctrl = ctrl;
-    wireCtrlChannel(ctrl);
+    wireCtrlChannel(ctrl, pc);
 
     state.lanes = [];
     for (let i = 0; i < LANES; i++) {
@@ -1639,14 +1675,11 @@
     }
 
     pc.onicecandidate = (e) => {
-      if (e.candidate && !forOffline && state.hub) {
-        state.hub.send({ t: 'ice', c: e.candidate });
+      if (e.candidate && !forOffline && state.hub && state.pc === pc) {
+        state.hub.send({ t: 'ice', sid, c: e.candidate });
       }
     };
-    pc.onconnectionstatechange = () => {
-      const s = pc.connectionState;
-      if (s === 'disconnected' || s === 'failed') triggerReconnect();
-    };
+    pc.onconnectionstatechange = () => handlePcStateChange(pc);
 
     const offer = await pc.createOffer();
     offer.sdp = tuneSdp(offer.sdp);
@@ -1656,7 +1689,8 @@
       await waitIceComplete(pc);
       return JSON.stringify(pc.localDescription);
     }
-    state.hub.send({ t: 'offer', sdp: pc.localDescription.sdp });
+    const oid = genId(6);
+    state.hub.send({ t: 'offer', sid, oid, sdp: pc.localDescription.sdp });
   }
 
   function waitIceComplete(pc) {
@@ -1669,11 +1703,14 @@
     });
   }
 
-  function wireCtrlChannel(ch) {
+  function wireCtrlChannel(ch, pc) {
     ch.onopen = () => {
+      if (pc !== state.pc) return;
       state.connected = true;
       state.reconnecting = false;
-      state.lastPong = Date.now();
+      state.offerInFlight = false;
+      state.lastActivity = Date.now();
+      clearTimeout(state.disconnectGraceTimer);
       setStatus('online', 'Connected');
       BackgroundShield.arm('Connected');
       if (state.role === 'send') {
@@ -1682,22 +1719,24 @@
         setBanner('send', 'connected', 'Connected — ready to transfer');
         sendManifest();
       } else {
+        clearInterval(state._helloTimer);
         setBanner('recv', 'connected', 'Connected to Sender');
       }
     };
     ch.onclose = () => {
-      if (state.connected) triggerReconnect();
+      if (pc === state.pc && state.connected) triggerReconnect();
     };
     ch.onmessage = (e) => {
+      state.lastActivity = Date.now();
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === 'ping') {
-        state.lastPong = Date.now();
         try { ch.send(JSON.stringify({ t: 'pong', ts: m.ts })); } catch {}
       } else if (m.t === 'pong') {
-        state.lastPong = Date.now();
+        // lastActivity already refreshed
       } else if (m.t === 'manifest' && state.role === 'recv') {
         onRecvManifest(m.files);
       } else if (m.t === 'sync' && state.role === 'send') {
+        clearTimeout(state.manifestRetryTimer);
         onSenderSync(m.progress || {});
       } else if (m.t === 'file_done' && state.role === 'recv') {
         onRecvFileHash(m.idx, m.sha);
@@ -1712,7 +1751,16 @@
     const files = state.sendFiles.map((f, idx) => ({
       idx, name: f.name, size: f.size, type: f.type, dims: f.dims
     }));
-    state.ctrl.send(JSON.stringify({ t: 'manifest', files }));
+    try {
+      state.ctrl.send(JSON.stringify({ t: 'manifest', files }));
+    } catch {}
+    // Safety retry if receiver didn't ack with sync yet
+    clearTimeout(state.manifestRetryTimer);
+    state.manifestRetryTimer = setTimeout(() => {
+      if (state.connected && !state.sending && state.sendFiles.some((f) => !f.done)) {
+        sendManifest();
+      }
+    }, 2000);
   }
 
   function onSenderSync(progressMap) {
@@ -1730,8 +1778,9 @@
   }
 
   async function waitLanesOpen() {
-    const deadline = Date.now() + 8000;
+    const deadline = Date.now() + 10000;
     while (Date.now() < deadline) {
+      if (!state.connected) return false;
       if (state.lanes.some((l) => l.readyState === 'open')) return true;
       await new Promise((r) => setTimeout(r, 80));
     }
@@ -1747,7 +1796,15 @@
     BackgroundShield.arm('Sending files…');
     $('sendStats').classList.add('show');
     if (!state.sendStartTs) { state.sendStartTs = Date.now(); state.sendBytesSession = 0; }
-    await waitLanesOpen();
+
+    const lanesReady = await waitLanesOpen();
+    if (!lanesReady) {
+      state.sending = false;
+      if (state.connected) triggerReconnect();
+      return;
+    }
+
+    const chunkSize = getSafeChunkSize(state.pc);
 
     for (let idx = 0; idx < state.sendFiles.length; idx++) {
       const item = state.sendFiles[idx];
@@ -1762,21 +1819,34 @@
       while (offset < item.size) {
         if (!state.connected) { state.sending = false; return; }
         const openLanes = state.lanes.filter((l) => l.readyState === 'open');
-        if (!openLanes.length) { await new Promise((r) => setTimeout(r, 120)); continue; }
+        if (!openLanes.length) {
+          await new Promise((r) => setTimeout(r, 120));
+          continue;
+        }
 
-        let lane = openLanes[laneCursor % openLanes.length];
+        const lane = openLanes[laneCursor % openLanes.length];
         laneCursor++;
+
         if (lane.bufferedAmount > HIGH_WATER) {
           await new Promise((res) => {
             const done = () => { lane.removeEventListener('bufferedamountlow', done); clearTimeout(t); res(); };
             lane.addEventListener('bufferedamountlow', done);
-            const t = setTimeout(done, 150);
+            const t = setTimeout(done, 100);
           });
           if (!state.connected) { state.sending = false; return; }
+          if (lane.bufferedAmount > HIGH_WATER * 2) continue;
         }
 
-        const end = Math.min(offset + CHUNK_SIZE, item.size);
-        const ab = await readSliceAB(item.file, offset, end);
+        const end = Math.min(offset + chunkSize, item.size);
+        let ab;
+        try {
+          ab = await readSliceAB(item.file, offset, end);
+        } catch (err) {
+          state.sending = false;
+          setBanner('send', 'error', 'Could not read file: ' + item.name + ' (re-select file)');
+          return;
+        }
+
         if (canHash) worker.updateHash(hashId, ab);
 
         const pkt = new Uint8Array(HEADER_BYTES + ab.byteLength);
@@ -1789,7 +1859,12 @@
 
         try {
           lane.send(pkt.buffer);
-        } catch {
+        } catch (err) {
+          // If buffer transiently full, wait and retry before reconnecting
+          if (lane.readyState === 'open') {
+            await new Promise((r) => setTimeout(r, 80));
+            continue;
+          }
           state.sending = false;
           triggerReconnect();
           return;
@@ -1798,11 +1873,11 @@
         offset = end;
         item.sent = offset;
         state.sendBytesSession += ab.byteLength;
+        state.lastActivity = Date.now();
         paintSendProgress(false);
       }
 
       if (item.size === 0) {
-        // Empty file marker
         const openLane = state.lanes.find((l) => l.readyState === 'open');
         if (openLane) {
           const pkt = new Uint8Array(HEADER_BYTES);
@@ -1815,7 +1890,7 @@
       item.done = true;
       item.sha = canHash ? await worker.finishHash(hashId) : '';
       if (state.ctrl && state.ctrl.readyState === 'open') {
-        state.ctrl.send(JSON.stringify({ t: 'file_done', idx, sha: item.sha }));
+        try { state.ctrl.send(JSON.stringify({ t: 'file_done', idx, sha: item.sha })); } catch {}
       }
       paintSendProgress(true);
     }
@@ -1837,7 +1912,7 @@
     const bps = state.sendBytesSession / elapsed;
     const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 100;
 
-    $('sendSpeed').textContent = (bps / (1024 * 1024)).toFixed(1) + ' MB/s';
+    $('sendSpeed').textContent = (bps / 1048576).toFixed(1) + ' MB/s';
     $('sendEta').textContent = done >= total ? 'Done' : fmtEta((total - done) / Math.max(1, bps));
     $('sendPct').textContent = pct + '%';
     BackgroundShield.updateMedia(`Sending ${pct}% • ${(bps / 1048576).toFixed(1)} MB/s`);
@@ -1870,7 +1945,7 @@
       });
     }
     renderSendList();
-    if (state.connected) { sendManifest(); }
+    if (state.connected) sendManifest();
   }
 
   function renderSendList() {
@@ -1918,49 +1993,72 @@
   function connectReceiverPin(pin) {
     if (!/^\d{4}$/.test(pin)) return;
     stopScanner();
+    clearInterval(state._helloTimer);
     cleanupPeer();
     if (state.hub) state.hub.close();
+
     state.pin = pin;
+    state.activeSid = genId(8);
+    state.answeredOid = '';
+    state.offerTs = 0;
+
     BackgroundShield.arm('Connecting…');
     setBanner('recv', 'reconnecting', 'Connecting to PIN ' + pin + '…');
 
     state.hub = new SignalHub(pin, state.peerId, handleRecvSignal, (ok) => {
       setStatus(ok ? 'online' : 'offline', ok ? 'Online' : 'Offline');
     });
-    // Send hello pings until offer arrives
-    const sayHello = () => { if (!state.connected && state.hub) state.hub.send({ t: 'hello' }); };
+
+    const sayHello = () => {
+      if (state.connected || state.role !== 'recv' || !state.hub) return;
+      // Do not spam hello while an offer handshake is actively connecting
+      if (state.offerTs && Date.now() - state.offerTs < 9000) return;
+      state.hub.send({ t: 'hello', sid: state.activeSid });
+    };
     sayHello();
-    clearInterval(state._helloTimer);
     state._helloTimer = setInterval(() => {
-      if (state.connected || state.role !== 'recv') clearInterval(state._helloTimer);
-      else sayHello();
-    }, 2400);
+      if (state.connected || state.role !== 'recv') {
+        clearInterval(state._helloTimer);
+      } else {
+        sayHello();
+      }
+    }, 3500);
   }
 
   async function handleRecvSignal(msg) {
+    if (msg.ts && Date.now() - msg.ts > 25000) return;
+    if (msg.sid && state.activeSid && msg.sid !== state.activeSid) return;
+
     if (msg.t === 'offer') {
-      await acceptOffer(msg.sdp, false);
+      if (state.connected) return;
+      if (msg.oid && msg.oid === state.answeredOid) return;
+      state.answeredOid = msg.oid || genId(4);
+      state.offerTs = Date.now();
+      await acceptOffer(msg.sdp, false, state.activeSid);
     } else if (msg.t === 'ice' && state.pc && msg.c) {
-      try { await state.pc.addIceCandidate(msg.c); } catch {}
+      if (state.pc.remoteDescription) {
+        try { await state.pc.addIceCandidate(msg.c); } catch {}
+      } else {
+        state.pendingIce.push(msg.c);
+      }
     }
   }
 
-  async function acceptOffer(sdp, forOffline = false) {
+  async function acceptOffer(sdp, forOffline = false, sid = '') {
     cleanupPeer();
     const pc = new RTCPeerConnection(ICE_CFG);
     state.pc = pc;
     pc.onicecandidate = (e) => {
-      if (e.candidate && !forOffline && state.hub) state.hub.send({ t: 'ice', c: e.candidate });
+      if (e.candidate && !forOffline && state.hub && state.pc === pc) {
+        state.hub.send({ t: 'ice', sid, c: e.candidate });
+      }
     };
-    pc.onconnectionstatechange = () => {
-      const s = pc.connectionState;
-      if (s === 'disconnected' || s === 'failed') triggerReconnect();
-    };
+    pc.onconnectionstatechange = () => handlePcStateChange(pc);
     pc.ondatachannel = (ev) => {
       const ch = ev.channel;
       if (ch.label === 'dd-ctrl') {
         state.ctrl = ch;
-        wireCtrlChannel(ch);
+        wireCtrlChannel(ch, pc);
       } else {
         ch.binaryType = 'arraybuffer';
         ch.onmessage = (m) => onBinaryChunk(m.data);
@@ -1969,6 +2067,7 @@
     };
 
     await pc.setRemoteDescription({ type: 'offer', sdp });
+    await flushPendingIce(pc);
     const ans = await pc.createAnswer();
     ans.sdp = tuneSdp(ans.sdp);
     await pc.setLocalDescription(ans);
@@ -1977,7 +2076,7 @@
       await waitIceComplete(pc);
       return JSON.stringify(pc.localDescription);
     }
-    state.hub.send({ t: 'answer', sdp: pc.localDescription.sdp });
+    state.hub.send({ t: 'answer', sid, sdp: pc.localDescription.sdp });
   }
 
   async function onRecvManifest(files) {
@@ -1993,8 +2092,8 @@
           received: 0,
           nextExpected: 0,
           pendingMap: new Map(),
+          idbQueue: [],
           idbPrefix: `dd_${state.pin}_${meta.idx}_`,
-          useIdb: !state.dirHandle,
           writable: null,
           hashId: 'r_' + meta.idx + '_' + Date.now(),
           hashable: true,
@@ -2011,7 +2110,7 @@
             const safeName = meta.name.split('/').pop().replace(/[<>:"/\\|?*]/g, '_');
             const fh = await state.dirHandle.getFileHandle(safeName, { create: true });
             entry.writable = await fh.createWritable({ keepExistingData: true });
-          } catch { entry.useIdb = true; }
+          } catch {}
         }
         worker.initHash(entry.hashId);
         state.recvFiles.set(meta.idx, entry);
@@ -2026,11 +2125,12 @@
     if (!state.ctrl || state.ctrl.readyState !== 'open') return;
     const progress = {};
     state.recvFiles.forEach((f, idx) => { progress[idx] = f.nextExpected; });
-    state.ctrl.send(JSON.stringify({ t: 'sync', progress }));
+    try { state.ctrl.send(JSON.stringify({ t: 'sync', progress })); } catch {}
   }
 
-  async function onBinaryChunk(ab) {
+  function onBinaryChunk(ab) {
     if (!(ab instanceof ArrayBuffer) || ab.byteLength < HEADER_BYTES) return;
+    state.lastActivity = Date.now();
     const dv = new DataView(ab);
     const idx = dv.getUint16(0);
     const offHi = dv.getUint32(4);
@@ -2041,6 +2141,11 @@
     const entry = state.recvFiles.get(idx);
     if (!entry || entry.done) return;
 
+    if (!entry.writable) {
+      const key = entry.idbPrefix + String(offset).padStart(16, '0');
+      entry.idbQueue.push([key, payload]);
+    }
+
     entry.writeChain = entry.writeChain.then(async () => {
       if (entry.done) return;
       if (entry.writable) {
@@ -2048,9 +2153,9 @@
           await entry.writable.seek(offset);
           await entry.writable.write(payload);
         } catch {}
-      } else {
-        const key = entry.idbPrefix + String(offset).padStart(16, '0');
-        await ResumeDB.put(key, payload);
+      } else if (entry.idbQueue.length >= 24) {
+        const batch = entry.idbQueue.splice(0);
+        await ResumeDB.putBatch(batch);
       }
 
       entry.pendingMap.set(offset, payload);
@@ -2068,6 +2173,10 @@
 
       if (entry.nextExpected >= entry.size && !entry.done && !entry.finalizing) {
         entry.finalizing = true;
+        if (!entry.writable && entry.idbQueue.length) {
+          const batch = entry.idbQueue.splice(0);
+          await ResumeDB.putBatch(batch);
+        }
         await finalizeRecvFile(entry);
       }
     });
@@ -2083,7 +2192,6 @@
       const rows = await ResumeDB.getAllByPrefix(entry.idbPrefix);
       rows.sort((a, b) => a[0].localeCompare(b[0]));
       const parts = rows.map((r) => r[1]);
-      // APK-safe MIME handling so Android Chrome never blocks <a download>
       const isApk = /\.apk$/i.test(entry.name);
       const mime = isApk ? 'application/octet-stream' : (entry.type || 'application/octet-stream');
       const blob = new Blob(parts, { type: mime });
@@ -2195,12 +2303,23 @@
     });
   }
 
-  /* Auto-reconnect on disconnect */
+  /* Flush any pending IDB writes on disconnect so resume never loses buffered chunks */
+  function flushAllRecvIdb() {
+    state.recvFiles.forEach((f) => {
+      if (!f.writable && f.idbQueue && f.idbQueue.length) {
+        const batch = f.idbQueue.splice(0);
+        ResumeDB.putBatch(batch);
+      }
+      if (f.received > 0 && !f.done) f.hashable = false;
+    });
+  }
+
   function triggerReconnect() {
     if (state.reconnecting || state.role === 'home' || !state.pin) return;
     state.reconnecting = true;
     state.connected = false;
     state.sending = false;
+    flushAllRecvIdb();
     cleanupPeer();
 
     let pausedBytes = 0;
@@ -2211,15 +2330,17 @@
     setBanner(state.role, 'reconnecting', `Reconnecting… (Paused at ${fmtBytes(pausedBytes)})`, true);
 
     setTimeout(() => {
-      if (!state.reconnecting || state.role === 'home') return;
-      if (state.role === 'recv' && state.hub) {
-        state.hub.send({ t: 'hello' });
-      }
+      if (state.role === 'home') return;
       state.reconnecting = false;
-    }, 1500);
+      if (state.role === 'recv' && state.hub) {
+        state.activeSid = genId(8);
+        state.answeredOid = '';
+        state.offerTs = 0;
+        state.hub.send({ t: 'hello', sid: state.activeSid });
+      }
+    }, 2000);
   }
 
-  /* Notes */
   function showIncomingNote(text) {
     $('recvNoteCard').style.display = 'block';
     const box = $('recvNoteInbox');
@@ -2232,7 +2353,6 @@
     box.prepend(div);
   }
 
-  /* QR Scanner */
   function parseScannedPin(raw) {
     const m = String(raw || '').match(/(\d{4})/);
     return m ? m[1] : null;
@@ -2291,9 +2411,6 @@
   }
   function escapeAttr(s) { return escapeHtml(s); }
 
-  /* =====================================================================
-     EVENT WIRING
-     ===================================================================== */
   $('brandHomeBtn').onclick = () => showView('home');
   $('goSendBtn').onclick = () => showView('send');
   $('goRecvBtn').onclick = () => showView('recv');
@@ -2312,7 +2429,7 @@
 
   $('copyPinBtn').onclick = async () => { if (await copyText(state.pin)) toast('PIN copied: ' + state.pin); };
   $('newPinBtn').onclick = () => { initSendSession(false); toast('New PIN generated'); };
-  $('sendReconnectBtn').onclick = () => { state.reconnecting = false; initSendSession(true); toast('Reconnecting…'); };
+  $('sendReconnectBtn').onclick = () => { state.reconnecting = false; initSendSession(true); toast('Waiting for receiver…'); };
   $('recvReconnectBtn').onclick = () => { state.reconnecting = false; connectReceiverPin(state.pin); toast('Reconnecting…'); };
 
   $('sendNoteBtn').onclick = () => {
@@ -2324,7 +2441,6 @@
     toast('Note sent');
   };
 
-  // PIN keycaps auto-advance & paste
   const pinBoxes = Array.from($('pinInputs').querySelectorAll('.pin-box'));
   pinBoxes.forEach((box, idx) => {
     box.addEventListener('input', () => {
@@ -2371,7 +2487,6 @@
     } catch {}
   };
 
-  // Offline / Hotspot Manual Exchange
   $('offCreateOfferBtn').onclick = async () => {
     try {
       $('offOfferOut').value = 'Generating…';
@@ -2384,6 +2499,7 @@
     try {
       const ans = JSON.parse($('offAnswerIn').value.trim());
       await state.pc.setRemoteDescription(ans);
+      await flushPendingIce(state.pc);
       toast('Connecting offline…');
     } catch { toast('Invalid answer code'); }
   };
@@ -2397,7 +2513,6 @@
     } catch { toast('Invalid offer code'); }
   };
 
-  // Share App Modal (clean app-only)
   const modal = $('shareModal');
   $('shareAppBtn').onclick = () => {
     const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
@@ -2437,7 +2552,6 @@
     if (await copyText(location.href)) toast('Link copied');
   };
 
-  // Support Android swipe-back / browser back button cleanly
   window.addEventListener('popstate', () => {
     if (state.role !== 'home') showView('home');
   });
@@ -2505,7 +2619,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "ffad39575d";
+  const DD_LOCAL_VER = "90337fb5bd";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
