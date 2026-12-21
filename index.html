@@ -587,8 +587,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=51c0f3cb1a">
-<link rel="apple-touch-icon" href="./icon-192.png?v=51c0f3cb1a">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=5d315702ba">
+<link rel="apple-touch-icon" href="./icon-192.png?v=5d315702ba">
 </head>
 <body>
 <div class="app">
@@ -2494,7 +2494,13 @@
         if (state.dirHandle) {
           try {
             const safeName = meta.name.split('/').pop().replace(/[<>:"/\\|?*]/g, '_');
-            const fh = await state.dirHandle.getFileHandle(safeName, { create: true });
+            const ext = (safeName.split('.').pop() || '').toLowerCase();
+            const sub = /^(jpe?g|png|webp|heic|heif|gif|bmp|dng|raw)$/.test(ext) ? 'Images'
+              : /^(mp4|mov|mkv|webm|3gp|m4v)$/.test(ext) ? 'Videos'
+              : /^(apk|xapk|apks)$/.test(ext) ? 'Apps' : 'Documents';
+            const rootDir = await state.dirHandle.getDirectoryHandle('DirectDrop', { create: true });
+            const subDir = await rootDir.getDirectoryHandle(sub, { create: true });
+            const fh = await subDir.getFileHandle(safeName, { create: true });
             entry.writable = await fh.createWritable({ keepExistingData: true });
           } catch {}
         }
@@ -3120,6 +3126,58 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();</script>
+<script id="ddShareAndFolderFix">(function(){
+  // 1. ?dl=1 Download/Install gate (standalone open nahi hoga)
+  try {
+    var qs = new URLSearchParams(location.search);
+    if (qs.get('dl') === '1' && !window.matchMedia('(display-mode: standalone)').matches) {
+      var gate = document.createElement('div');
+      gate.id = 'ddDlGate';
+      gate.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0B0E14;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:inherit;color:#F4F5F7;';
+      gate.innerHTML = '<div style="max-width:340px;width:100%;background:#141A26;border:1px solid rgba(229,192,123,0.35);border-radius:20px;padding:24px;">'
+        + '<div style="font-size:24px;font-weight:700;color:#E5C07B;margin-bottom:8px;">directdrop</div>'
+        + '<div style="font-size:13px;color:#94A0B8;margin-bottom:18px;">Download directdrop to use lossless P2P file transfer.</div>'
+        + '<button id="ddGateInstall" style="width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#E5C07B,#C99E52);color:#0B0E14;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px;">Download / Install App</button>'
+        + '<button id="ddGateHtml" style="width:100%;padding:10px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;background:transparent;color:#F4F5F7;font-size:13px;cursor:pointer;">Download directdrop.html</button>'
+        + '</div>';
+      document.addEventListener('DOMContentLoaded', function(){
+        document.body.appendChild(gate);
+        var deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+        document.getElementById('ddGateInstall').onclick = async function(){
+          if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+          else { alert('Browser menu (⋮) -> Install app / Add to Home screen tap karein.'); }
+        };
+        document.getElementById('ddGateHtml').onclick = function(){
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'}));
+          a.download = 'directdrop.html'; a.click();
+        };
+      });
+    }
+  } catch(e){}
+
+  // 2. Direct OS Share Sheet on "Share App" (no Copy Link modal)
+  function bindDirectShare(){
+    var btn = document.getElementById('shareAppBtn');
+    if (!btn || btn.dataset.ddDirectShare) return;
+    btn.dataset.ddDirectShare = '1';
+    btn.addEventListener('click', function(ev){
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      var url = location.origin + location.pathname + '?dl=1';
+      if (navigator.share) {
+        navigator.share({ title: 'directdrop', text: 'Download directdrop for lossless P2P file transfer:', url: url }).catch(function(){});
+      } else {
+        var modal = document.getElementById('shareModal');
+        if (modal) modal.classList.add('open');
+      }
+    }, true);
+  }
+  document.addEventListener('DOMContentLoaded', bindDirectShare);
+  window.addEventListener('load', bindDirectShare);
+  setTimeout(bindDirectShare, 200);
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3175,7 +3233,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "51c0f3cb1a";
+  const DD_LOCAL_VER = "5d315702ba";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
