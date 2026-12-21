@@ -580,6 +580,7 @@
   }
   .dd-upd-banner .dd-upd-close:hover { color: #F4F5F7 !important; }
 </style>
+<style id="ddKillOldShare">#ddShareModal,.dd-share-backdrop,[data-dd-share-modal]{display:none!important;visibility:hidden!important;pointer-events:none!important;}</style>
 
 <!-- DD_GH_PWA_V2 -->
 <meta name="theme-color" content="#0b0d12">
@@ -587,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=5d315702ba">
-<link rel="apple-touch-icon" href="./icon-192.png?v=5d315702ba">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=dff1eb9fd2">
+<link rel="apple-touch-icon" href="./icon-192.png?v=dff1eb9fd2">
 </head>
 <body>
 <div class="app">
@@ -3169,8 +3170,7 @@
       if (navigator.share) {
         navigator.share({ title: 'directdrop', text: 'Download directdrop for lossless P2P file transfer:', url: url }).catch(function(){});
       } else {
-        var modal = document.getElementById('shareModal');
-        if (modal) modal.classList.add('open');
+        
       }
     }, true);
   }
@@ -3233,7 +3233,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "5d315702ba";
+  const DD_LOCAL_VER = "dff1eb9fd2";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
