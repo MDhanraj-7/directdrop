@@ -3,37 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#080D14">
+<meta name="theme-color" content="#0B0E14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="directdrop">
 <title>directdrop</title>
 <style>
   :root {
-    --bg: #080D14;
-    --bg-card: #101724;
-    --bg-card-2: #131C2B;
-    --bg-hover: #172234;
+    --bg: #0B0E14;
+    --bg-elev: #121722;
+    --bg-card: #161C29;
+    --bg-card-hover: #1C2434;
     --border: rgba(255, 255, 255, 0.08);
-    --border-teal: rgba(20, 214, 165, 0.30);
-    --text: #F3F6FA;
-    --text-dim: #94A3B8;
-    --text-faint: #64748B;
-    --teal: #14D6A5;
-    --teal-deep: #0EA580;
-    --teal-soft: rgba(20, 214, 165, 0.13);
-    --sky: #38BDF8;
-    --sky-soft: rgba(56, 189, 248, 0.13);
+    --border-strong: rgba(229, 192, 123, 0.28);
+    --text: #F4F5F7;
+    --text-dim: #94A0B8;
+    --text-faint: #647089;
+    --gold: #E5C07B;
+    --gold-deep: #C99E52;
+    --gold-soft: rgba(229, 192, 123, 0.12);
+    --emerald: #34D399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
     --amber: #F59E0B;
     --amber-soft: rgba(245, 158, 11, 0.14);
     --rose: #FB7185;
     --rose-soft: rgba(251, 113, 133, 0.14);
     --radius: 18px;
+    --serif: Georgia, "Times New Roman", serif;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
-  /* Hide any build-injected compat bar cleanly */
+  /* Hide any build-injected compat toolbar cleanly */
   #ddCompatToggle, #ddCheckFile, #ddFull, .dd-compat-bar { display: none !important; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -43,12 +44,17 @@
     font-family: var(--sans); line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
   body::before {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background:
-      radial-gradient(600px 380px at 50% -90px, rgba(20, 214, 165, 0.10), transparent 72%),
-      radial-gradient(460px 340px at 90% 96%, rgba(56, 189, 248, 0.06), transparent 72%);
+      radial-gradient(640px 420px at 50% -80px, rgba(229, 192, 123, 0.10), transparent 70%),
+      radial-gradient(480px 360px at 90% 95%, rgba(52, 211, 153, 0.06), transparent 70%),
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
   }
 
   .app {
@@ -56,6 +62,7 @@
     max-width: 520px; margin: 0 auto;
     min-height: 100dvh; display: flex; flex-direction: column;
     padding: max(12px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+    overscroll-behavior: none;
   }
 
   /* Header */
@@ -66,384 +73,393 @@
   .brand {
     display: flex; align-items: center; gap: 10px;
     background: none; border: 0; color: var(--text); padding: 0; cursor: pointer;
+    text-align: left;
   }
-  .logo-badge {
-    width: 36px; height: 36px; border-radius: 11px;
-    background: linear-gradient(145deg, #1BE3B2, #0FA682);
+  .crest {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(145deg, rgba(229,192,123,0.18), rgba(229,192,123,0.04));
+    border: 1px solid var(--border-strong);
     display: grid; place-items: center;
-    box-shadow: 0 6px 18px rgba(20, 214, 165, 0.25);
   }
-  .logo-badge svg { width: 19px; height: 19px; stroke: #041A14; }
+  .crest svg { width: 17px; height: 17px; stroke: var(--gold); }
   .wordmark {
-    font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text);
+    font-family: var(--serif); font-size: 21px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--text);
   }
   .header-right { display: flex; align-items: center; gap: 8px; }
+  .status-dot-wrap {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.035); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-dim); font-weight: 500;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--amber); box-shadow: 0 0 8px var(--amber);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .dot.online { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.offline { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
   .pill-bg {
     display: none; align-items: center; gap: 5px;
     padding: 5px 9px; border-radius: 999px;
-    background: var(--teal-soft); border: 1px solid var(--border-teal);
-    color: var(--teal); font-size: 11px; font-weight: 700;
+    background: var(--emerald-soft); border: 1px solid rgba(52,211,153,0.28);
+    color: var(--emerald); font-size: 11px; font-weight: 600;
   }
   .pill-bg.active { display: inline-flex; }
   .btn-ghost {
-    appearance: none; background: rgba(255,255,255,0.05);
+    appearance: none; background: rgba(255,255,255,0.04);
     border: 1px solid var(--border); color: var(--text);
-    padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
-    cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
   }
-  .btn-ghost:hover { background: rgba(255,255,255,0.09); border-color: var(--border-teal); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: var(--border-strong); }
   .btn-ghost:active { transform: scale(0.97); }
 
   /* Views */
-  main { flex: 1; display: flex; flex-direction: column; padding-top: 20px; }
+  main { flex: 1; display: flex; flex-direction: column; padding-top: 18px; }
   .view { display: none; flex-direction: column; gap: 15px; animation: fadeIn 0.22s ease; }
   .view.active { display: flex; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Home Hero */
-  .hero { text-align: center; padding: 10px 4px 6px; }
+  /* Home Hero (Exact Screenshot Layout) */
+  .hero { text-align: center; padding: 14px 6px 6px; }
+  .orbit-wrap {
+    width: 68px; height: 68px; margin: 0 auto 16px; position: relative;
+    display: grid; place-items: center;
+  }
+  .orbit-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(229,192,123,0.22);
+    animation: pulseRing 3.4s ease-out infinite;
+  }
+  .orbit-ring.r2 { animation-delay: 1.7s; }
+  @keyframes pulseRing {
+    0% { transform: scale(0.76); opacity: 0.85; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  .orbit-core {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(145deg, #1E2534, #10151F);
+    border: 1px solid var(--border-strong);
+    display: grid; place-items: center;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
   .hero h1 {
-    margin: 0; font-size: 27px; font-weight: 800;
-    letter-spacing: -0.025em; color: var(--text);
+    margin: 0; font-family: var(--serif); font-size: 31px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--text);
   }
   .hero p {
-    margin: 8px auto 0; max-width: 360px; font-size: 13.5px; color: var(--text-dim);
+    margin: 10px auto 0; max-width: 340px; font-size: 13.5px; color: var(--text-dim);
   }
-  .this-device-chip {
-    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
-    padding: 5px 11px; border-radius: 999px;
-    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-    font-size: 11.5px; color: var(--text-dim);
-  }
-  .this-device-chip strong { color: var(--text); font-weight: 600; }
 
   /* Home Action Cards */
-  .action-stack { display: grid; gap: 13px; margin-top: 4px; }
+  .action-stack { display: grid; gap: 14px; margin-top: 8px; }
   .action-card {
     appearance: none; width: 100%; text-align: left; cursor: pointer;
-    background: linear-gradient(155deg, var(--bg-card-2), var(--bg-card));
+    background: linear-gradient(160deg, var(--bg-card), #111622);
     border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    color: var(--text); transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    color: var(--text); transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    position: relative; overflow: hidden;
   }
-  .action-card:hover { border-color: var(--border-teal); background: var(--bg-hover); }
+  .action-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(240px 120px at 0% 0%, rgba(229,192,123,0.08), transparent 70%);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .action-card:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .action-card:hover::after { opacity: 1; }
   .action-card:active { transform: scale(0.985); }
-  .action-left { display: flex; align-items: flex-start; gap: 14px; }
+  .action-left { display: flex; align-items: center; gap: 16px; }
   .action-icon {
-    width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
     display: grid; place-items: center;
-    background: rgba(251, 113, 133, 0.13); border: 1px solid rgba(251, 113, 133, 0.28);
-    color: #FB7185; margin-top: 2px;
+    background: var(--gold-soft); border: 1px solid var(--border-strong);
+    color: var(--gold);
   }
   .action-icon.recv {
-    background: var(--teal-soft); border-color: var(--border-teal);
-    color: var(--teal);
+    background: var(--emerald-soft); border-color: rgba(52,211,153,0.28);
+    color: var(--emerald);
   }
-  .action-title { font-size: 18px; font-weight: 800; letter-spacing: 0.01em; display: block; }
-  .action-sub { font-size: 12.5px; color: var(--text-dim); display: block; margin-top: 4px; line-height: 1.4; }
-  .action-arrow { color: var(--text-dim); flex-shrink: 0; }
+  .action-title { font-family: var(--serif); font-size: 20px; font-weight: 700; display: block; }
+  .action-sub { font-size: 12.5px; color: var(--text-dim); display: block; margin-top: 3px; }
+  .action-arrow { color: var(--text-faint); transition: transform 0.2s, color 0.2s; flex-shrink: 0; }
+  .action-card:hover .action-arrow { transform: translateX(3px); color: var(--gold); }
 
-  /* Home Bottom Feature Grid & Step Strip */
-  .home-bottom { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .feat-card {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 13px 8px; text-align: center;
+  .home-foot {
+    padding-top: 18px; text-align: center;
+    font-size: 12px; color: var(--text-faint); letter-spacing: 0.03em;
   }
-  .feat-title { font-size: 13px; font-weight: 800; color: var(--teal); }
-  .feat-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
-  .step-strip {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  .device-subfoot {
+    margin-top: 6px; font-size: 11px; color: var(--text-faint); opacity: 0.85;
   }
-  .steps-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    font-size: 11.5px; color: var(--text); font-weight: 600;
-  }
-  .step-pill { display: inline-flex; align-items: center; gap: 5px; }
-  .step-num {
-    width: 19px; height: 19px; border-radius: 50%;
-    background: var(--teal-soft); border: 1px solid var(--border-teal);
-    color: var(--teal); font-size: 10.5px; font-weight: 800;
-    display: grid; place-items: center;
-  }
-  .step-sep { color: var(--text-faint); font-size: 11px; }
-  .strip-foot {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-top: 8px; border-top: 1px solid var(--border);
-    font-size: 11.5px; color: var(--text-dim);
-  }
-  .ready-dot-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
-  .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--teal); box-shadow: 0 0 8px var(--teal);
-  }
-  .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-  .dot.rose { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
 
   /* Subviews */
   .subhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .back-btn {
     appearance: none; background: none; border: 0; color: var(--text-dim);
-    font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 6px 2px;
+    font-size: 13.5px; font-weight: 500; cursor: pointer; padding: 6px 2px;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .back-btn:hover { color: var(--text); }
-  .sub-title { font-size: 19px; font-weight: 800; margin: 0; }
+  .sub-title { font-family: var(--serif); font-size: 20px; font-weight: 700; margin: 0; }
 
   /* Peer Device Card */
   .peer-device-bar {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
     padding: 12px 14px; border-radius: 14px;
-    background: linear-gradient(135deg, rgba(20, 214, 165, 0.12), rgba(56, 189, 248, 0.08));
-    border: 1px solid var(--border-teal);
+    background: linear-gradient(135deg, rgba(229,192,123,0.11), rgba(52,211,153,0.08));
+    border: 1px solid var(--border-strong);
   }
   .peer-device-bar.show { display: flex; }
   .peer-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .peer-ico {
     width: 34px; height: 34px; border-radius: 10px;
-    background: rgba(20, 214, 165, 0.16); color: var(--teal);
+    background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold);
     display: grid; place-items: center; flex-shrink: 0;
   }
-  .peer-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 700; }
+  .peer-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.10em; color: var(--gold); font-weight: 700; }
   .peer-name { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .peer-tag {
-    font-size: 11px; font-weight: 700; color: var(--teal);
-    background: rgba(20, 214, 165, 0.14); padding: 4px 9px; border-radius: 999px; flex-shrink: 0;
+    font-size: 11px; font-weight: 700; color: var(--emerald);
+    background: var(--emerald-soft); border: 1px solid rgba(52,211,153,0.28);
+    padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
   }
 
   /* Banners */
   .banner {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+    padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 500;
   }
   .banner.show { display: flex; }
-  .banner.connected { background: var(--teal-soft); border: 1px solid var(--border-teal); color: var(--teal); }
+  .banner.connected { background: var(--emerald-soft); border: 1px solid rgba(52,211,153,0.3); color: var(--emerald); }
   .banner.reconnecting { background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
   .banner.error { background: var(--rose-soft); border: 1px solid rgba(251,113,133,0.35); color: #FDA4AF; }
 
-  /* Cards */
+  /* Panels & Cards */
   .card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px;
+    border-radius: var(--radius); padding: 17px;
   }
   .card-label {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 0.10em;
-    color: var(--teal); font-weight: 700; margin-bottom: 11px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.11em;
+    color: var(--gold); font-weight: 600; margin-bottom: 12px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
 
-  /* Dropzone & Buttons */
+  /* Dropzone & Pickers */
   .dropzone {
-    border: 1.5px dashed rgba(20, 214, 165, 0.34); border-radius: 14px;
-    background: rgba(20, 214, 165, 0.03); padding: 18px 12px; text-align: center;
+    border: 1.5px dashed rgba(229,192,123,0.32); border-radius: 14px;
+    background: rgba(229,192,123,0.03); padding: 18px 14px; text-align: center;
     transition: 0.18s ease;
   }
-  .dropzone.drag { border-color: var(--teal); background: rgba(20, 214, 165, 0.10); }
+  .dropzone.drag { border-color: var(--gold); background: rgba(229,192,123,0.10); }
   .picker-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .btn-primary {
     appearance: none; border: 0; cursor: pointer;
-    background: linear-gradient(135deg, var(--teal), var(--teal-deep));
-    color: #041A14; font-weight: 800; font-size: 13.5px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: #0B0E14; font-weight: 700; font-size: 13.5px;
     padding: 11px 18px; border-radius: 11px;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    transition: transform 0.14s, filter 0.16s;
+    transition: transform 0.15s, filter 0.18s;
   }
-  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-primary:hover { filter: brightness(1.07); }
   .btn-primary:active { transform: scale(0.97); }
   .btn-secondary {
     appearance: none; cursor: pointer;
-    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
     color: var(--text); font-weight: 600; font-size: 13.5px;
     padding: 11px 16px; border-radius: 11px;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: 0.16s ease;
   }
-  .btn-secondary:hover { background: rgba(255,255,255,0.10); border-color: var(--border-teal); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.09); border-color: var(--border-strong); }
+  .btn-secondary:active { transform: scale(0.97); }
   .hint-tiny { font-size: 11.5px; color: var(--text-faint); margin-top: 9px; }
 
-  /* Pass Card (QR + PIN) */
+  /* Transfer Pass Card */
+  .pass-card {
+    background: linear-gradient(170deg, #171E2C, #121722);
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    padding: 17px;
+  }
   .pass-grid { display: grid; grid-template-columns: 152px 1fr; gap: 16px; align-items: center; }
   @media (max-width: 420px) {
     .pass-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   }
   .qr-frame {
     width: 152px; height: 152px; background: #FFFFFF; border-radius: 14px;
-    padding: 9px; display: grid; place-items: center;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.4);
+    padding: 10px; display: grid; place-items: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
   }
   .qr-frame svg { width: 100%; height: 100%; display: block; }
   .pin-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim); }
   .pin-big {
-    font-family: var(--mono); font-size: 36px; font-weight: 800;
-    letter-spacing: 0.18em; color: var(--teal);
+    font-family: var(--mono); font-size: 36px; font-weight: 700;
+    letter-spacing: 0.18em; color: var(--gold);
     margin: 4px 0 12px; font-variant-numeric: tabular-nums;
   }
   .pin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 420px) { .pin-actions { justify-content: center; } }
 
-  /* PIN Inputs */
+  /* Receiver PIN Keycaps */
   .pin-inputs {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 296px; margin: 4px auto 14px;
   }
   .pin-box {
     width: 100%; aspect-ratio: 1 / 1.06; text-align: center;
-    font-family: var(--mono); font-size: 28px; font-weight: 800;
-    background: #0A101B; color: var(--teal);
-    border: 1.5px solid var(--border); border-radius: 13px; outline: none;
+    font-family: var(--mono); font-size: 28px; font-weight: 700;
+    background: #0D111A; color: var(--gold);
+    border: 1.5px solid var(--border); border-radius: 13px;
+    outline: none; transition: 0.16s ease;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
   }
-  .pin-box:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(20, 214, 165, 0.16); }
+  .pin-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(229,192,123,0.16); }
 
-  /* Scanner */
+  /* QR Scanner */
   .scanner-box {
     display: none; position: relative; border-radius: 14px; overflow: hidden;
-    background: #000; border: 1px solid var(--border-teal); margin-top: 12px; aspect-ratio: 4 / 3;
+    background: #000; border: 1px solid var(--border-strong); margin-top: 12px;
+    aspect-ratio: 4 / 3;
   }
   .scanner-box.active { display: block; }
   .scanner-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .reticle {
     position: absolute; inset: 18%; pointer-events: none;
-    border: 2px solid var(--teal); border-radius: 14px;
-    box-shadow: 0 0 0 999px rgba(0,0,0,0.45);
+    border: 2px solid rgba(229,192,123,0.85); border-radius: 14px;
+    box-shadow: 0 0 0 999px rgba(0,0,0,0.42);
   }
   .scanner-close {
     position: absolute; top: 10px; right: 10px; z-index: 2;
-    background: rgba(8,13,20,0.82); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(11,14,20,0.78); color: #fff; border: 1px solid rgba(255,255,255,0.2);
     border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
   }
 
-  /* Synced Stats */
+  /* Synced Telemetry Strip */
   .stats-grid { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stats-grid.show { display: grid; }
   .stat-cell {
-    background: #0B111C; border: 1px solid var(--border); border-radius: 12px;
+    background: #101520; border: 1px solid var(--border); border-radius: 12px;
     padding: 10px; text-align: center;
   }
-  .stat-val { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .stat-val {
+    font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
   .stat-key { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
 
   /* File List */
   .file-list { display: flex; flex-direction: column; gap: 9px; }
   .file-item {
-    background: #0B111C; border: 1px solid var(--border); border-radius: 13px;
+    background: #101520; border: 1px solid var(--border); border-radius: 13px;
     padding: 12px; display: flex; flex-direction: column; gap: 8px;
   }
-  .file-item.done { border-color: rgba(20, 214, 165, 0.28); }
+  .file-item.done { border-color: rgba(52, 211, 153, 0.30); }
   .file-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .file-lead { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
   .thumb {
     width: 42px; height: 42px; border-radius: 9px; object-fit: cover;
-    background: #141E30; border: 1px solid var(--border); flex-shrink: 0;
+    background: #182030; border: 1px solid var(--border); flex-shrink: 0;
   }
   .file-info { min-width: 0; flex: 1; }
   .file-name {
-    font-size: 13.5px; font-weight: 700; color: var(--text);
+    font-size: 13.5px; font-weight: 600; color: var(--text);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .file-meta {
     font-size: 11.5px; color: var(--text-dim); margin-top: 3px;
-    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
   }
-  .badge-sent, .badge-recv {
-    color: var(--teal); background: var(--teal-soft); border: 1px solid rgba(20,214,165,0.28);
-    padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-  }
-  .badge-sync {
-    color: var(--sky); background: var(--sky-soft);
+  .badge-ok {
+    color: var(--emerald); background: var(--emerald-soft); border: 1px solid rgba(52,211,153,0.28);
     padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
   }
-  .badge-dim {
-    color: var(--text-dim); background: rgba(255,255,255,0.06);
+  .badge-gold {
+    color: var(--gold); background: var(--gold-soft);
     padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
   }
-  .prog-track { height: 6px; width: 100%; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+  .prog-track {
+    height: 6px; width: 100%; background: rgba(255,255,255,0.06);
+    border-radius: 999px; overflow: hidden;
+  }
   .prog-fill {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--sky), var(--teal));
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--emerald));
     transition: width 0.14s linear;
   }
-  .rm-btn { background: none; border: 0; color: var(--text-faint); font-size: 18px; cursor: pointer; padding: 0 4px; }
+  .rm-btn {
+    background: none; border: 0; color: var(--text-faint); font-size: 17px;
+    cursor: pointer; padding: 0 4px; line-height: 1;
+  }
   .rm-btn:hover { color: var(--rose); }
 
   /* Storage Row */
   .storage-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 14px; border-radius: 12px; background: #0B111C; border: 1px solid var(--border);
+    padding: 11px 14px; border-radius: 12px; background: #101520; border: 1px solid var(--border);
     font-size: 12.5px; color: var(--text-dim);
   }
   .storage-row strong { color: var(--text); }
 
-  /* Note */
+  /* P2P Note */
   .note-row { display: flex; gap: 8px; }
   .note-input {
-    flex: 1; background: #080D14; border: 1px solid var(--border); border-radius: 10px;
+    flex: 1; background: #0D111A; border: 1px solid var(--border); border-radius: 10px;
     padding: 10px 12px; color: var(--text); font-size: 13px; outline: none;
   }
+  .note-input:focus { border-color: var(--border-strong); }
   .note-inbox { display: flex; flex-direction: column; gap: 8px; }
   .note-bubble {
-    background: #080D14; border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #0D111A; border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     word-break: break-word;
   }
 
-  /* Offline Drawer */
+  /* Offline Hotspot Drawer */
   details.drawer {
     background: rgba(255,255,255,0.02); border: 1px solid var(--border);
     border-radius: 13px; padding: 11px 14px;
   }
   details.drawer summary {
-    cursor: pointer; font-size: 12.5px; color: var(--text-dim); font-weight: 600;
+    cursor: pointer; font-size: 12.5px; color: var(--text-dim); font-weight: 500;
     list-style: none; display: flex; align-items: center; justify-content: space-between;
   }
   details.drawer summary::-webkit-details-marker { display: none; }
   .drawer-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
   textarea.code-box {
     width: 100%; min-height: 64px; resize: vertical;
-    background: #080D14; border: 1px solid var(--border); border-radius: 10px;
+    background: #0B0E14; border: 1px solid var(--border); border-radius: 10px;
     color: var(--text-dim); font-family: var(--mono); font-size: 11px; padding: 9px;
   }
 
   /* Modal */
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 50;
-    background: rgba(4, 8, 14, 0.78); backdrop-filter: blur(8px);
+    background: rgba(5, 7, 11, 0.76); backdrop-filter: blur(8px);
     align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    width: 100%; max-width: 380px; background: #101724;
-    border: 1px solid var(--border-teal); border-radius: 20px; padding: 20px;
+    width: 100%; max-width: 390px; background: #141A26;
+    border: 1px solid var(--border-strong); border-radius: 20px; padding: 20px;
     display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
   }
   .modal-head { display: flex; align-items: center; justify-content: space-between; }
-  .modal-head h3 { margin: 0; font-size: 19px; font-weight: 800; }
+  .modal-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; }
 
+  /* Toast */
   .toast {
     position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
-    background: #172234; color: var(--text); border: 1px solid var(--border-teal);
-    padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    background: #1C2434; color: var(--text); border: 1px solid var(--border-strong);
+    padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
     opacity: 0; pointer-events: none; transition: 0.22s ease; z-index: 80;
     box-shadow: 0 10px 28px rgba(0,0,0,0.5); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
-<style id="ddNoRefreshFix">
-  html, body, .app { overscroll-behavior: none !important; overscroll-behavior-y: none !important; }
-  #viewHome { gap: 11px; }
-  #viewHome .hero { padding: 4px 4px 2px; }
-  #viewHome .action-card { padding: 16px 16px; }
-  #viewHome .home-bottom { padding-top: 8px; }
-</style>
-<script id="ddNoRefreshJs">(function(){
-  var sy = 0;
-  document.addEventListener('touchstart', function(e){
-    if (e.touches && e.touches.length === 1) sy = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener('touchmove', function(e){
-    if (!e.touches || e.touches.length !== 1) return;
-    if ((e.touches[0].clientY - sy) > 8 && window.scrollY <= 0 && !e.target.closest('textarea')) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-})();</script>
 
 <!-- DD_GH_PWA_V2 -->
 <meta name="theme-color" content="#0b0d12">
@@ -451,15 +467,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9fc3781da6">
-<link rel="apple-touch-icon" href="./icon-192.png?v=9fc3781da6">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=661e68f883">
+<link rel="apple-touch-icon" href="./icon-192.png?v=661e68f883">
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <button class="brand" id="brandHomeBtn" type="button" aria-label="directdrop home">
-      <span class="logo-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <span class="crest">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 17V7m0 0L4.5 10.5M8 7l3.5 3.5"/>
           <path d="M16 7v10m0 0l-3.5-3.5M16 17l3.5-3.5"/>
         </svg>
@@ -468,82 +484,67 @@
     </button>
     <div class="header-right">
       <span class="pill-bg" id="bgPill">● BG Active</span>
+      <span class="status-dot-wrap" id="statusWrap" title="Connection status">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Ready</span>
+      </span>
       <button class="btn-ghost" id="shareAppBtn" type="button">Share App</button>
     </div>
   </header>
 
   <main>
-    <!-- HOME VIEW -->
+    <!-- HOME VIEW (Exact Classic Editorial Look) -->
     <section class="view active" id="viewHome">
       <div class="hero">
-        <h1>Lossless P2P File Transfer</h1>
-        <p>Android • iOS • Windows • macOS — Direct storage-to-storage, no limit gb</p>
-        <div class="this-device-chip">
-          <span>This device:</span>
-          <strong id="myDeviceName">Detecting…</strong>
+        <div class="orbit-wrap">
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring r2"></div>
+          <div class="orbit-core">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E5C07B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 17V7m0 0L4.5 10.5M8 7l3.5 3.5"/>
+              <path d="M16 7v10m0 0l-3.5-3.5M16 17l3.5-3.5"/>
+            </svg>
+          </div>
         </div>
+        <h1>Direct, lossless transfer.</h1>
+        <p>Storage-to-storage peer transfer across Android, iOS, Windows &amp; macOS with zero compression.</p>
       </div>
 
       <div class="action-stack">
         <button class="action-card" id="goSendBtn" type="button">
           <div class="action-left">
             <div class="action-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 19V5m0 0l-6 6m6-6l6 6"/>
               </svg>
             </div>
             <div>
-              <span class="action-title">SEND FILES</span>
-              <span class="action-sub">Select original photos, 4K videos, documents, APKs &amp; folders — instant QR code &amp; 4-digit PIN</span>
+              <span class="action-title">Send</span>
+              <span class="action-sub">Select original photos, videos, APKs or folders</span>
             </div>
           </div>
-          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
         </button>
 
         <button class="action-card" id="goRecvBtn" type="button">
           <div class="action-left">
             <div class="action-icon recv">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 5v14m0 0l-6-6m6 6l6-6"/>
               </svg>
             </div>
             <div>
-              <span class="action-title">RECEIVE FILES</span>
-              <span class="action-sub">Scan Sender's QR code or enter 4-digit PIN — auto-saves directly to Gallery &amp; storage</span>
+              <span class="action-title">Receive</span>
+              <span class="action-sub">Scan QR code or enter 4-digit PIN</span>
             </div>
           </div>
-          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
 
-      <div class="home-bottom">
-        <div class="feat-grid">
-          <div class="feat-card">
-            <div class="feat-title">Up to 60 MB/s</div>
-            <div class="feat-sub">Local Wi-Fi P2P</div>
-          </div>
-          <div class="feat-card">
-            <div class="feat-title">Lossless</div>
-            <div class="feat-sub">SHA-256 Verified</div>
-          </div>
-          <div class="feat-card">
-            <div class="feat-title">no limit gb</div>
-            <div class="feat-sub">Direct Storage</div>
-          </div>
-        </div>
-        <div class="step-strip">
-          <div class="steps-row">
-            <span class="step-pill"><span class="step-num">1</span>Pick Files</span>
-            <span class="step-sep">→</span>
-            <span class="step-pill"><span class="step-num">2</span>QR / PIN</span>
-            <span class="step-sep">→</span>
-            <span class="step-pill"><span class="step-num">3</span>Instant P2P</span>
-          </div>
-          <div class="strip-foot">
-            <span class="ready-dot-inline"><span class="dot" id="homeDot"></span><span id="homeStatusText">Encrypted WebRTC Ready</span></span>
-            <span>Auto-Resume Enabled</span>
-          </div>
-        </div>
+      <div class="home-foot">
+        <div>Original quality • Unlimited GB • Auto-resume</div>
+        <div class="device-subfoot" id="myDeviceName"></div>
       </div>
     </section>
 
@@ -551,14 +552,14 @@
     <section class="view" id="viewSend">
       <div class="subhead">
         <button class="back-btn" id="sendBackBtn" type="button">← Back</button>
-        <h2 class="sub-title">Send Files</h2>
+        <h2 class="sub-title">Send</h2>
         <span style="width:48px"></span>
       </div>
 
       <div class="peer-device-bar" id="sendPeerCard">
         <div class="peer-left">
           <div class="peer-ico">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
           </div>
           <div style="min-width:0">
             <div class="peer-label">Connected Receiver</div>
@@ -575,15 +576,15 @@
 
       <div class="card">
         <div class="card-label">
-          <span>1. Select Files (Max Quality)</span>
-          <span id="sendSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:600;">0 selected</span>
+          <span>1. Files</span>
+          <span id="sendSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:500;">0 selected</span>
         </div>
         <div class="dropzone" id="dropzone">
           <div class="picker-row">
             <button class="btn-primary" id="pickFilesBtn" type="button">+ Add Files</button>
             <button class="btn-secondary" id="pickFolderBtn" type="button">+ Folder</button>
           </div>
-          <div class="hint-tiny">Original raw bytes • Zero photo/video compression</div>
+          <div class="hint-tiny">Raw original bytes • No photo or video re-encoding</div>
           <input type="file" id="fileInput" multiple hidden>
           <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
         </div>
@@ -591,15 +592,15 @@
       </div>
 
       <div class="stats-grid" id="sendStats">
-        <div class="stat-cell"><div class="stat-val" id="sendSpeed">0 MB/s</div><div class="stat-key">Synced Speed</div></div>
+        <div class="stat-cell"><div class="stat-val" id="sendSpeed">0 MB/s</div><div class="stat-key">Speed</div></div>
         <div class="stat-cell"><div class="stat-val" id="sendEta">--</div><div class="stat-key">ETA</div></div>
         <div class="stat-cell"><div class="stat-val" id="sendPct">0%</div><div class="stat-key">Delivered</div></div>
       </div>
 
-      <div class="card">
+      <div class="pass-card">
         <div class="card-label">
-          <span>2. Pair Receiver</span>
-          <span id="sendNetBadge" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:600;">Ready</span>
+          <span>2. Transfer Pass</span>
+          <span id="sendPeerBadge" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:500;">Scan or enter PIN</span>
         </div>
         <div class="pass-grid">
           <div class="qr-frame" id="qrMount" aria-label="Transfer QR code"></div>
@@ -617,13 +618,13 @@
       <div class="card" id="sendNoteCard" style="display:none;">
         <div class="card-label"><span>Quick Note</span></div>
         <div class="note-row">
-          <input class="note-input" id="sendNoteInput" type="text" placeholder="Send text or link to connected device…">
+          <input class="note-input" id="sendNoteInput" type="text" placeholder="Send text or link directly…">
           <button class="btn-secondary" id="sendNoteBtn" type="button">Send</button>
         </div>
       </div>
 
       <details class="drawer">
-        <summary><span>Offline / Hotspot Mode (No Internet)</span><span>▾</span></summary>
+        <summary><span>Offline / Hotspot Mode</span><span>▾</span></summary>
         <div class="drawer-body">
           <button class="btn-secondary" id="offCreateOfferBtn" type="button">Generate Offline Offer</button>
           <textarea class="code-box" id="offOfferOut" readonly placeholder="Offer code appears here…"></textarea>
@@ -637,14 +638,14 @@
     <section class="view" id="viewRecv">
       <div class="subhead">
         <button class="back-btn" id="recvBackBtn" type="button">← Back</button>
-        <h2 class="sub-title">Receive Files</h2>
+        <h2 class="sub-title">Receive</h2>
         <span style="width:48px"></span>
       </div>
 
       <div class="peer-device-bar" id="recvPeerCard">
         <div class="peer-left">
           <div class="peer-ico">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
           </div>
           <div style="min-width:0">
             <div class="peer-label">Connected Sender</div>
@@ -693,7 +694,7 @@
       <div class="card" id="recvFilesCard" style="display:none;">
         <div class="card-label">
           <span>Incoming Files</span>
-          <span id="recvSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:600;"></span>
+          <span id="recvSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:500;"></span>
         </div>
         <div class="file-list" id="recvFileList"></div>
       </div>
@@ -704,7 +705,7 @@
       </div>
 
       <details class="drawer">
-        <summary><span>Offline / Hotspot Mode (No Internet)</span><span>▾</span></summary>
+        <summary><span>Offline / Hotspot Mode</span><span>▾</span></summary>
         <div class="drawer-body">
           <textarea class="code-box" id="offOfferIn" placeholder="Paste Sender's Offer code here…"></textarea>
           <button class="btn-primary" id="offCreateAnswerBtn" type="button">Generate Answer</button>
@@ -736,6 +737,19 @@
 
   const CLEAN_APP_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
+  /* Prevent accidental pull-to-refresh on Android Chrome / PWA */
+  let touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length === 1) touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    if ((e.touches[0].clientY - touchStartY) > 8 && window.scrollY <= 0 && !e.target.closest('textarea')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  /* Hide any build-injected compat controls */
   function hideCompatBar() {
     ['ddCompatToggle', 'ddCheckFile', 'ddFull'].forEach((id) => {
       const el = document.getElementById(id);
@@ -809,7 +823,7 @@
   }
 
   /* Detect Device Name & Model cleanly */
-  let myDeviceLabel = 'Unknown Device';
+  let myDeviceLabel = 'Device';
   async function detectDeviceLabel() {
     const ua = navigator.userAgent || '';
     let label = '';
@@ -837,7 +851,7 @@
     }
     myDeviceLabel = label;
     const el = $('myDeviceName');
-    if (el) el.textContent = label;
+    if (el) el.textContent = 'This device: ' + label;
   }
   detectDeviceLabel();
 
@@ -863,15 +877,15 @@
   (function injectManifest() {
     try {
       if (document.querySelector('link[rel="manifest"]')) return;
-      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#080D14"/><rect x="14" y="14" width="164" height="164" rx="34" fill="#14D6A5"/><path d="M68 134V58m0 0L44 82m24-24l24 24M124 58v76m0 0l-24-24m24 24l24-24" fill="none" stroke="#041A14" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#0B0E14"/><rect x="14" y="14" width="164" height="164" rx="34" fill="#161C29" stroke="#E5C07B" stroke-width="4"/><path d="M68 134V58m0 0L44 82m24-24l24 24M124 58v76m0 0l-24-24m24 24l24-24" fill="none" stroke="#E5C07B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
       const manifest = {
         name: 'directdrop',
         short_name: 'directdrop',
         start_url: '.',
         display: 'standalone',
-        background_color: '#080D14',
-        theme_color: '#080D14',
+        background_color: '#0B0E14',
+        theme_color: '#0B0E14',
         icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
       };
       const link = document.createElement('link');
@@ -1028,7 +1042,7 @@
         }
       }
       const V = N + 4;
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V} ${V}" shape-rendering="crispEdges"><rect width="${V}" height="${V}" fill="#fff"/><path d="${path}" fill="#080D14"/></svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V} ${V}" shape-rendering="crispEdges"><rect width="${V}" height="${V}" fill="#fff"/><path d="${path}" fill="#0B0E14"/></svg>`;
     }
     return { makeSvg };
   })();
@@ -1323,7 +1337,6 @@
             a.click();
             a.remove();
           } catch {}
-          // Space out consecutive browser downloads so Android Chrome saves all photos/videos reliably
           await new Promise((r) => setTimeout(r, 420));
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 12000);
         });
@@ -1661,11 +1674,11 @@
     disconnectGraceTimer: null,
     manifestRetryTimer: null,
     lastActivity: 0,
-    sendFiles: [], // { file, name, size, type, dims, thumbUrl, sent, acked, dispatchedDone, confirmedSent, sha }
+    sendFiles: [],
     sending: false,
     sendStartTs: 0,
     sendAckBaseline: 0,
-    recvFiles: new Map(), // idx -> { idx, name, size, type, dims, received, nextExpected, pendingMap, idbQueue, idbPrefix, writable, hashId, hashable, done, finalizing, writeChain, expectedSha, computedSha, verified, savedWhere, thumbUrl, lastAckSent }
+    recvFiles: new Map(),
     recvOrder: [],
     dirHandle: null,
     recvStartTs: 0,
@@ -1674,6 +1687,14 @@
     scanRaf: null,
     lastUiPaint: 0
   };
+
+  function setStatus(mode, text) {
+    const dot = $('statusDot');
+    dot.classList.remove('online', 'offline');
+    if (mode === 'online') dot.classList.add('online');
+    else if (mode === 'offline') dot.classList.add('offline');
+    $('statusText').textContent = text;
+  }
 
   function setBanner(role, kind, text, showReconnect = false) {
     const el = $(role === 'send' ? 'sendBanner' : 'recvBanner');
@@ -1732,6 +1753,7 @@
     state.activeSid = '';
     state.answeredOid = '';
     state.peerDeviceName = '';
+    setStatus('', 'Ready');
     updatePeerDeviceCard('send', '', '');
     updatePeerDeviceCard('recv', '', '');
   }
@@ -1782,11 +1804,11 @@
     $('sendPinDisplay').textContent = state.pin;
     $('qrMount').innerHTML = QR.makeSvg('DD8:' + state.pin);
     setBanner('send', '', '');
+    $('sendPeerBadge').textContent = 'Scan or enter PIN';
     updatePeerDeviceCard('send', '', '');
 
     state.hub = new SignalHub(state.pin, state.peerId, handleSendSignal, (ok) => {
-      $('sendNetBadge').textContent = ok ? 'Online' : 'Offline';
-      $('homeDot').className = 'dot' + (ok ? '' : ' amber');
+      setStatus(ok ? 'online' : 'offline', ok ? 'Online' : 'Offline');
     });
   }
 
@@ -1882,15 +1904,16 @@
       state.offerInFlight = false;
       state.lastActivity = Date.now();
       clearTimeout(state.disconnectGraceTimer);
+      setStatus('online', 'Connected');
       BackgroundShield.arm('Connected');
 
-      // Exchange real device names immediately over P2P channel
       try { ch.send(JSON.stringify({ t: 'device_info', name: myDeviceLabel })); } catch {}
 
       if (state.role === 'send') {
+        $('sendPeerBadge').textContent = 'Connected ✓';
         $('sendNoteCard').style.display = 'block';
         updatePeerDeviceCard('send', state.peerDeviceName || 'Receiver Device', 'Connected');
-        setBanner('send', 'connected', 'Connected — ready to send');
+        setBanner('send', 'connected', 'Connected — ready to transfer');
         sendManifest();
       } else {
         clearInterval(state._helloTimer);
@@ -1963,7 +1986,6 @@
     pumpSendQueue();
   }
 
-  /* Receiver confirmed exact bytes received -> keeps BOTH progress bars 100% in sync */
   function onSenderAck(idx, receivedBytes) {
     const f = state.sendFiles[idx];
     if (!f) return;
@@ -1971,7 +1993,6 @@
     paintSendProgress(false);
   }
 
-  /* Receiver finished & saved the complete file -> NOW mark file as Sent ✓ on Sender */
   function onSenderFileConfirmed(idx, verified) {
     const f = state.sendFiles[idx];
     if (!f) return;
@@ -1985,7 +2006,7 @@
     if (state.sendFiles.length && state.sendFiles.every((x) => x.confirmedSent)) {
       const peer = state.peerDeviceName || 'Receiver';
       setBanner('send', 'connected', 'Sent ✓ — All files received by ' + peer);
-      updatePeerDeviceCard('send', peer, 'All Sent ✓');
+      updatePeerDeviceCard('send', peer, 'Sent ✓');
       BackgroundShield.updateMedia('All files sent ✓');
     }
   }
@@ -2118,7 +2139,6 @@
     state.lastUiPaint = now;
 
     const total = state.sendFiles.reduce((a, f) => a + f.size, 0);
-    // Use Receiver-confirmed `acked` bytes for synced progress!
     const ackedTotal = state.sendFiles.reduce((a, f) => a + f.acked, 0);
     const deltaAck = Math.max(0, ackedTotal - state.sendAckBaseline);
     const elapsed = Math.max(0.25, (now - (state.sendStartTs || now)) / 1000);
@@ -2142,9 +2162,9 @@
       if (card) card.classList.toggle('done', f.confirmedSent);
       if (st) {
         if (f.confirmedSent) {
-          st.innerHTML = `<span class="badge-sent">Sent ✓</span>`;
+          st.innerHTML = `<span class="badge-ok">Sent ✓</span>`;
         } else if (f.dispatchedDone) {
-          st.innerHTML = `<span class="badge-sync">Finalizing on receiver… ${Math.round(fPct)}%</span>`;
+          st.innerHTML = `<span class="badge-gold">Saving on receiver… ${Math.round(fPct)}%</span>`;
         } else if (f.acked > 0 || f.sent > 0) {
           st.textContent = `${fmtBytes(f.acked)} / ${fmtBytes(f.size)} (${Math.round(fPct)}%)`;
         }
@@ -2198,8 +2218,8 @@
               <div class="file-name">${escapeHtml(f.name)}</div>
               <div class="file-meta">
                 <span>${fmtBytes(f.size)}</span>
-                ${f.dims ? `<span class="badge-dim">${f.dims}</span>` : ''}
-                <span id="sst_${idx}">${f.confirmedSent ? '<span class="badge-sent">Sent ✓</span>' : 'Queued'}</span>
+                ${f.dims ? `<span class="badge-gold">${f.dims}</span>` : ''}
+                <span id="sst_${idx}">${f.confirmedSent ? '<span class="badge-ok">Sent ✓</span>' : 'Queued'}</span>
               </div>
             </div>
           </div>
@@ -2218,7 +2238,7 @@
   }
 
   /* =====================================================================
-     RECEIVE FLOW (AUTO-SAVE DIRECTLY TO GALLERY/STORAGE, ZERO DOWNLOAD BUTTON)
+     RECEIVE FLOW (AUTO-SAVE DIRECTLY TO GALLERY/STORAGE, NO DOWNLOAD BUTTON)
      ===================================================================== */
   function initRecvView() {
     const boxes = Array.from($('pinInputs').querySelectorAll('.pin-box'));
@@ -2243,7 +2263,9 @@
     BackgroundShield.arm('Connecting…');
     setBanner('recv', 'reconnecting', 'Connecting to PIN ' + pin + '…');
 
-    state.hub = new SignalHub(pin, state.peerId, handleRecvSignal, () => {});
+    state.hub = new SignalHub(pin, state.peerId, handleRecvSignal, (ok) => {
+      setStatus(ok ? 'online' : 'offline', ok ? 'Online' : 'Offline');
+    });
 
     const sayHello = () => {
       if (state.connected || state.role !== 'recv' || !state.hub) return;
@@ -2450,7 +2472,6 @@
       if (isImageFile(baseName, mime)) {
         try { entry.thumbUrl = URL.createObjectURL(blob); } catch {}
       }
-      // Auto-save directly to device storage (Android MediaStore indexes photos/videos directly in Gallery)
       await AutoSaveQueue.enqueue(blob, baseName);
       entry.savedWhere = media ? 'Saved to Gallery / Downloads' : 'Saved to Downloads';
       ResumeDB.clearPrefix(entry.idbPrefix);
@@ -2459,7 +2480,6 @@
     entry.done = true;
     checkVerification(entry);
 
-    // Notify Sender that this file is 100% received & saved
     sendProgressAck(entry, true);
     if (state.ctrl && state.ctrl.readyState === 'open') {
       try {
@@ -2475,7 +2495,7 @@
     if (allRecv && state.recvFiles.size > 0) {
       const peer = state.peerDeviceName || 'Sender';
       setBanner('recv', 'connected', 'Received ✓ — Saved directly from ' + peer);
-      updatePeerDeviceCard('recv', peer, 'All Received ✓');
+      updatePeerDeviceCard('recv', peer, 'Received ✓');
       BackgroundShield.updateMedia('All files received ✓');
     }
   }
@@ -2544,9 +2564,8 @@
       row.className = 'file-item' + (f.done ? ' done' : '');
       const fPct = f.done ? 100 : (f.size ? Math.min(99, (f.received / f.size) * 100) : 0);
 
-      // No Download button — auto-saved directly to Gallery/Downloads
       const statusHtml = f.done
-        ? `<span class="badge-recv">Received ✓</span><span class="badge-dim">${escapeHtml(f.savedWhere || 'Saved to Device')}</span>`
+        ? `<span class="badge-ok">Received ✓</span><span class="badge-gold">${escapeHtml(f.savedWhere || 'Saved to Device')}</span>`
         : `<span id="rst_${idx}">${fmtBytes(f.received)} / ${fmtBytes(f.size)} (${Math.round(fPct)}%)</span>`;
 
       row.innerHTML = `
@@ -2557,7 +2576,7 @@
               <div class="file-name">${escapeHtml(baseName)}</div>
               <div class="file-meta">
                 <span>${fmtBytes(f.size)}</span>
-                ${f.dims ? `<span class="badge-dim">${f.dims}</span>` : ''}
+                ${f.dims ? `<span class="badge-gold">${f.dims}</span>` : ''}
                 ${statusHtml}
               </div>
             </div>
@@ -2591,6 +2610,7 @@
     if (state.role === 'send') state.sendFiles.forEach((f) => (pausedBytes += f.acked));
     else state.recvFiles.forEach((f) => (pausedBytes += f.received));
 
+    setStatus('offline', 'Reconnecting');
     updatePeerDeviceCard(state.role, state.peerDeviceName || 'Peer Device', 'Reconnecting…');
     setBanner(state.role, 'reconnecting', `Reconnecting… (Paused at ${fmtBytes(pausedBytes)})`, true);
 
@@ -2624,7 +2644,7 @@
 
   async function startScanner() {
     if (!('BarcodeDetector' in window)) {
-      toast('Enter 4-digit PIN or choose QR image');
+      toast('Use PIN or "From Image" on this browser');
       return;
     }
     try {
@@ -2727,7 +2747,7 @@
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    if (!('BarcodeDetector' in window)) { toast('Enter 4-digit PIN instead'); return; }
+    if (!('BarcodeDetector' in window)) { toast('Enter the 4-digit PIN instead'); return; }
     try {
       const bmp = await createImageBitmap(f);
       const codes = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp);
@@ -2879,7 +2899,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "9fc3781da6";
+  const DD_LOCAL_VER = "661e68f883";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
