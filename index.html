@@ -588,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=206cdcf61f">
-<link rel="apple-touch-icon" href="./icon-192.png?v=206cdcf61f">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=33c245049a">
+<link rel="apple-touch-icon" href="./icon-192.png?v=33c245049a">
 </head>
 <body>
 <div class="app">
@@ -3345,6 +3345,85 @@ body{padding-bottom:48px !important;}
   new MutationObserver(mountQrButtons).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('load', function(){ setTimeout(mountQrButtons, 400); });
 })();</script>
+<style id="ddUiFinalFix">
+html, body {
+  position: static !important;
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+body {
+  padding-bottom: 130px !important;
+}
+#ddHeaderPngIcon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+</style>
+<script id="ddUiFinalFixJS">(function(){
+  var PNG_SRC = 'data:image/png;base64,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';
+
+  function applyFixes() {
+    // 1. Header text: directdrop -> DirectDrop (without touching URLs/paths)
+    var header = document.querySelector('header') || document.body.firstElementChild;
+    if (header) {
+      var walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT, null, false);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (/^\s*directdrop\s*$/i.test(node.nodeValue || '')) {
+          node.nodeValue = node.nodeValue.replace(/directdrop/i, 'DirectDrop');
+        }
+      }
+      // 2. Replace ONLY top header arrow icon with colored PNG (leave center golden arrow untouched)
+      if (PNG_SRC && !document.getElementById('ddHeaderPngIcon')) {
+        var iconEl = header.querySelector('svg, img, .logo-icon, .brand-icon');
+        if (iconEl) {
+          var box = iconEl.parentElement && iconEl.parentElement !== header ? iconEl.parentElement : iconEl;
+          var img = document.createElement('img');
+          img.id = 'ddHeaderPngIcon';
+          img.src = PNG_SRC;
+          img.alt = 'DirectDrop';
+          if (box === iconEl) {
+            img.style.width = '36px'; img.style.height = '36px';
+            iconEl.replaceWith(img);
+          } else {
+            box.style.padding = '0';
+            box.style.overflow = 'hidden';
+            box.innerHTML = '';
+            box.appendChild(img);
+          }
+        }
+      }
+    }
+
+    // 3. Hard Scroll Unlock: remove fixed height / overflow:hidden from all page containers
+    document.querySelectorAll('body > *, main, section, [class*="screen"], [class*="view"], [class*="page"], [class*="wrap"], [id*="send"], [id*="receive"], [id*="home"]').forEach(function(el) {
+      if (el.tagName === 'HEADER' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      var cs = window.getComputedStyle(el);
+      if (cs.position === 'fixed' && el.offsetHeight > window.innerHeight * 0.6) {
+        el.style.setProperty('position', 'relative', 'important');
+      }
+      if (cs.overflowY === 'hidden' || cs.overflow === 'hidden') {
+        el.style.setProperty('overflow-y', 'visible', 'important');
+      }
+      if (el.offsetHeight >= window.innerHeight * 0.8) {
+        el.style.setProperty('height', 'auto', 'important');
+        el.style.setProperty('max-height', 'none', 'important');
+      }
+    });
+  }
+
+  window.addEventListener('load', function(){ applyFixes(); setTimeout(applyFixes, 400); });
+  document.addEventListener('click', function(){ setTimeout(applyFixes, 120); }, true);
+  new MutationObserver(function(){ applyFixes(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3400,7 +3479,7 @@ body{padding-bottom:48px !important;}
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "206cdcf61f";
+  const DD_LOCAL_VER = "33c245049a";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
