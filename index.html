@@ -588,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=a57833b2d2">
-<link rel="apple-touch-icon" href="./icon-192.png?v=a57833b2d2">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=b546a70bfb">
+<link rel="apple-touch-icon" href="./icon-192.png?v=b546a70bfb">
 </head>
 <body>
 <div class="app">
@@ -3253,6 +3253,35 @@
   window.addEventListener('load', function(){ setTimeout(check, 2000); });
   setInterval(check, 60000); // Detect live updates while standalone app is running
 })();</script>
+<script id="ddSpeedStoragePatch">(function(){
+  // Boost WebRTC DataChannel buffer threshold to prevent 0.1 MB/s stalls
+  if (window.RTCPeerConnection && RTCPeerConnection.prototype.createDataChannel) {
+    var origCDC = RTCPeerConnection.prototype.createDataChannel;
+    RTCPeerConnection.prototype.createDataChannel = function(label, opts){
+      var ch = origCDC.apply(this, arguments);
+      try { ch.bufferedAmountLowThreshold = 1048576; } catch(e){}
+      return ch;
+    };
+  }
+  // Tag DirectDrop blob downloads with DD_ so Termux auto-moves them to /sdcard/DirectDrop/
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function(){
+    try {
+      if (this.download && /^blob:/i.test(this.href || '') && !/^DD_/.test(this.download)) {
+        this.download = 'DD_' + this.download;
+      }
+    } catch(e){}
+    return origClick.apply(this, arguments);
+  };
+  // Update storage label in UI
+  window.addEventListener('load', function(){
+    document.querySelectorAll('*').forEach(function(el){
+      if (el.childNodes.length === 1 && el.textContent && el.textContent.indexOf('Gallery & Downloads') !== -1) {
+        el.textContent = el.textContent.replace('Gallery & Downloads', '/DirectDrop');
+      }
+    });
+  });
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3308,7 +3337,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "a57833b2d2";
+  const DD_LOCAL_VER = "b546a70bfb";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
