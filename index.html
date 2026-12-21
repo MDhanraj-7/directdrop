@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0B0E14">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="directdrop">
 <title>directdrop</title>
 <style>
@@ -460,15 +460,38 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+<style id="ddLayoutPatch">
+  html, body, .app { overscroll-behavior: none !important; overscroll-behavior-y: none !important; }
+  .app { padding-top: max(12px, env(safe-area-inset-top, 0px)) !important; }
+  .hero { padding: 8px 6px 4px !important; }
+  .orbit-wrap { margin: 0 auto 10px !important; }
+  .device-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 12px; padding: 6px 13px; border-radius: 999px;
+    background: rgba(229, 192, 123, 0.08);
+    border: 1px solid rgba(229, 192, 123, 0.30);
+    color: #E5C07B; font-size: 12px; font-weight: 600;
+    cursor: pointer; appearance: none; -webkit-appearance: none;
+    transition: 0.15s ease;
+  }
+  .device-pill:hover { background: rgba(229, 192, 123, 0.15); }
+  .device-pill:active { transform: scale(0.97); }
+  .device-pill .d-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 6px #34D399; }
+  .device-pill .d-label { color: #94A0B8; font-weight: 500; }
+  .device-pill .d-name { color: #F4F5F7; font-weight: 600; }
+  .device-pill .d-edit { font-size: 11px; color: #E5C07B; opacity: 0.85; }
+  .device-subfoot { display: none !important; }
+  .home-foot { padding-top: 12px !important; }
+</style>
 
 <!-- DD_GH_PWA_V2 -->
 <meta name="theme-color" content="#0b0d12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=661e68f883">
-<link rel="apple-touch-icon" href="./icon-192.png?v=661e68f883">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9631cf8fe8">
+<link rel="apple-touch-icon" href="./icon-192.png?v=9631cf8fe8">
 </head>
 <body>
 <div class="app">
@@ -508,6 +531,7 @@
         </div>
         <h1>Direct, lossless transfer.</h1>
         <p>Storage-to-storage peer transfer across Android, iOS, Windows &amp; macOS with zero compression.</p>
+        <button type="button" class="device-pill" id="myDeviceChip" title="Tap to rename device"><span class="d-dot"></span><span class="d-label">Device:</span><span class="d-name" id="myDeviceChipText">Detecting…</span><span class="d-edit">✎</span></button>
       </div>
 
       <div class="action-stack">
@@ -849,7 +873,10 @@
       else if (/Linux/i.test(ua)) label = 'Linux Device';
       else label = 'Web Device';
     }
+    try { const _cn = (localStorage.getItem('dd_device_name') || '').trim(); if (_cn) label = _cn; } catch(_e) {}
     myDeviceLabel = label;
+    const _ct = document.getElementById('myDeviceChipText'); if (_ct) _ct.textContent = label;
+    window.__ddRefreshDevice = () => { detectDeviceLabel(); if (state.ctrl && state.ctrl.readyState === 'open') { try { state.ctrl.send(JSON.stringify({ t: 'device_info', name: myDeviceLabel })); } catch {} } };
     const el = $('myDeviceName');
     if (el) el.textContent = 'This device: ' + label;
   }
@@ -2844,6 +2871,48 @@
   };
 })();
 </script>
+<script id="ddDeviceFix">(function(){
+  try {
+    Element.prototype.requestFullscreen = function(){ return Promise.resolve(); };
+    Element.prototype.webkitRequestFullscreen = function(){ return Promise.resolve(); };
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function(){});
+    }
+  } catch(e){}
+  function getCustom(){
+    try { return (localStorage.getItem('dd_device_name') || '').trim(); } catch(e){ return ''; }
+  }
+  function syncPill(){
+    var txt = document.getElementById('myDeviceChipText');
+    var oldEl = document.getElementById('myDeviceName');
+    var custom = getCustom();
+    if (custom) {
+      if (txt) txt.textContent = custom;
+    } else if (txt && oldEl && oldEl.textContent) {
+      txt.textContent = oldEl.textContent.replace(/^This device:\s*/i, '').trim() || 'Device';
+    }
+    var chip = document.getElementById('myDeviceChip');
+    if (chip && !chip.dataset.bound) {
+      chip.dataset.bound = '1';
+      chip.addEventListener('click', function(){
+        var cur = getCustom() || (txt ? txt.textContent : '') || 'Device';
+        var next = window.prompt('Device name rakhein (blank = auto model):', cur);
+        if (next === null) return;
+        next = next.trim().slice(0, 32);
+        try {
+          if (next) localStorage.setItem('dd_device_name', next);
+          else localStorage.removeItem('dd_device_name');
+        } catch(e){}
+        if (typeof window.__ddRefreshDevice === 'function') window.__ddRefreshDevice();
+        else if (txt) txt.textContent = next || 'Device';
+      });
+    }
+  }
+  document.addEventListener('DOMContentLoaded', syncPill);
+  window.addEventListener('load', syncPill);
+  setTimeout(syncPill, 200);
+  setTimeout(syncPill, 800);
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -2899,7 +2968,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "661e68f883";
+  const DD_LOCAL_VER = "9631cf8fe8";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
