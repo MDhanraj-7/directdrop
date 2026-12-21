@@ -3,39 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0B0E14">
+<meta name="theme-color" content="#080D14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="directdrop">
 <title>directdrop</title>
 <style>
   :root {
-    --bg: #0B0E14;
-    --bg-elev: #121722;
-    --bg-card: #161C29;
-    --bg-card-hover: #1C2434;
+    --bg: #080D14;
+    --bg-card: #101724;
+    --bg-card-2: #131C2B;
+    --bg-hover: #172234;
     --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(229, 192, 123, 0.28);
-    --text: #F4F5F7;
-    --text-dim: #94A0B8;
-    --text-faint: #5D6982;
-    --gold: #E5C07B;
-    --gold-deep: #C99E52;
-    --gold-soft: rgba(229, 192, 123, 0.12);
-    --emerald: #34D399;
-    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --border-teal: rgba(20, 214, 165, 0.30);
+    --text: #F3F6FA;
+    --text-dim: #94A3B8;
+    --text-faint: #64748B;
+    --teal: #14D6A5;
+    --teal-deep: #0EA580;
+    --teal-soft: rgba(20, 214, 165, 0.13);
+    --sky: #38BDF8;
+    --sky-soft: rgba(56, 189, 248, 0.13);
     --amber: #F59E0B;
     --amber-soft: rgba(245, 158, 11, 0.14);
     --rose: #FB7185;
     --rose-soft: rgba(251, 113, 133, 0.14);
     --radius: 18px;
-    --radius-sm: 12px;
-    --serif: Georgia, "Times New Roman", serif;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
-  /* Hide any build-injected compat toolbar cleanly */
+  /* Hide any build-injected compat bar cleanly */
   #ddCompatToggle, #ddCheckFile, #ddFull, .dd-compat-bar { display: none !important; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,374 +47,379 @@
   body::before {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background:
-      radial-gradient(640px 420px at 50% -80px, rgba(229, 192, 123, 0.10), transparent 70%),
-      radial-gradient(480px 360px at 90% 95%, rgba(52, 211, 153, 0.06), transparent 70%),
-      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      radial-gradient(600px 380px at 50% -90px, rgba(20, 214, 165, 0.10), transparent 72%),
+      radial-gradient(460px 340px at 90% 96%, rgba(56, 189, 248, 0.06), transparent 72%);
   }
 
   .app {
     position: relative; z-index: 1;
     max-width: 520px; margin: 0 auto;
     min-height: 100dvh; display: flex; flex-direction: column;
-    padding: max(14px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    padding: max(12px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
   }
 
+  /* Header */
   header.topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 4px 16px; border-bottom: 1px solid var(--border);
+    padding: 8px 2px 14px; border-bottom: 1px solid var(--border);
   }
   .brand {
     display: flex; align-items: center; gap: 10px;
     background: none; border: 0; color: var(--text); padding: 0; cursor: pointer;
-    text-align: left;
   }
-  .crest {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: linear-gradient(145deg, rgba(229,192,123,0.18), rgba(229,192,123,0.04));
-    border: 1px solid var(--border-strong);
-    display: grid; place-items: center; position: relative;
+  .logo-badge {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: linear-gradient(145deg, #1BE3B2, #0FA682);
+    display: grid; place-items: center;
+    box-shadow: 0 6px 18px rgba(20, 214, 165, 0.25);
   }
-  .crest svg { width: 18px; height: 18px; stroke: var(--gold); }
+  .logo-badge svg { width: 19px; height: 19px; stroke: #041A14; }
   .wordmark {
-    font-family: var(--serif); font-size: 21px; font-weight: 700;
-    letter-spacing: -0.02em; color: var(--text);
+    font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text);
   }
   .header-right { display: flex; align-items: center; gap: 8px; }
-  .status-dot-wrap {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 9px; border-radius: 999px;
-    background: rgba(255,255,255,0.035); border: 1px solid var(--border);
-    font-size: 11px; color: var(--text-dim); letter-spacing: 0.02em;
-  }
-  .dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--amber); box-shadow: 0 0 8px var(--amber);
-    transition: background 0.3s, box-shadow 0.3s;
-  }
-  .dot.online { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-  .dot.offline { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
   .pill-bg {
     display: none; align-items: center; gap: 5px;
     padding: 5px 9px; border-radius: 999px;
-    background: var(--emerald-soft); border: 1px solid rgba(52,211,153,0.28);
-    color: var(--emerald); font-size: 11px; font-weight: 600;
+    background: var(--teal-soft); border: 1px solid var(--border-teal);
+    color: var(--teal); font-size: 11px; font-weight: 700;
   }
   .pill-bg.active { display: inline-flex; }
   .btn-ghost {
-    appearance: none; background: rgba(255,255,255,0.04);
+    appearance: none; background: rgba(255,255,255,0.05);
     border: 1px solid var(--border); color: var(--text);
-    padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
-    cursor: pointer; transition: 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
   }
-  .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: var(--border-strong); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); border-color: var(--border-teal); }
   .btn-ghost:active { transform: scale(0.97); }
 
+  /* Views */
   main { flex: 1; display: flex; flex-direction: column; padding-top: 20px; }
-  .view { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.24s ease; }
+  .view { display: none; flex-direction: column; gap: 15px; animation: fadeIn 0.22s ease; }
   .view.active { display: flex; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  .hero { text-align: center; padding: 14px 6px 6px; }
-  .orbit-wrap {
-    width: 68px; height: 68px; margin: 0 auto 14px; position: relative;
-    display: grid; place-items: center;
-  }
-  .orbit-ring {
-    position: absolute; inset: 0; border-radius: 50%;
-    border: 1px solid rgba(229,192,123,0.25);
-    animation: pulseRing 3.4s ease-out infinite;
-  }
-  .orbit-ring.r2 { animation-delay: 1.7s; }
-  @keyframes pulseRing {
-    0% { transform: scale(0.75); opacity: 0.85; }
-    100% { transform: scale(1.45); opacity: 0; }
-  }
-  .orbit-core {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: linear-gradient(145deg, #1E2534, #10151F);
-    border: 1px solid var(--border-strong);
-    display: grid; place-items: center;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-  }
+  /* Home Hero */
+  .hero { text-align: center; padding: 10px 4px 6px; }
   .hero h1 {
-    margin: 0; font-family: var(--serif); font-size: 31px; font-weight: 700;
-    letter-spacing: -0.02em; color: var(--text);
+    margin: 0; font-size: 27px; font-weight: 800;
+    letter-spacing: -0.025em; color: var(--text);
   }
   .hero p {
-    margin: 8px auto 0; max-width: 340px; font-size: 13.5px; color: var(--text-dim);
+    margin: 8px auto 0; max-width: 360px; font-size: 13.5px; color: var(--text-dim);
   }
+  .this-device-chip {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-dim);
+  }
+  .this-device-chip strong { color: var(--text); font-weight: 600; }
 
-  .action-stack { display: grid; gap: 13px; margin-top: 8px; }
+  /* Home Action Cards */
+  .action-stack { display: grid; gap: 13px; margin-top: 4px; }
   .action-card {
     appearance: none; width: 100%; text-align: left; cursor: pointer;
-    background: linear-gradient(160deg, var(--bg-card), #111622);
+    background: linear-gradient(155deg, var(--bg-card-2), var(--bg-card));
     border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    color: var(--text); transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
-    position: relative; overflow: hidden;
+    padding: 20px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    color: var(--text); transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
   }
-  .action-card::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(240px 120px at 0% 0%, rgba(229,192,123,0.08), transparent 70%);
-    opacity: 0; transition: opacity 0.2s;
-  }
-  .action-card:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
-  .action-card:hover::after { opacity: 1; }
+  .action-card:hover { border-color: var(--border-teal); background: var(--bg-hover); }
   .action-card:active { transform: scale(0.985); }
-  .action-left { display: flex; align-items: center; gap: 15px; }
+  .action-left { display: flex; align-items: flex-start; gap: 14px; }
   .action-icon {
-    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+    width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
     display: grid; place-items: center;
-    background: var(--gold-soft); border: 1px solid var(--border-strong);
-    color: var(--gold);
+    background: rgba(251, 113, 133, 0.13); border: 1px solid rgba(251, 113, 133, 0.28);
+    color: #FB7185; margin-top: 2px;
   }
   .action-icon.recv {
-    background: var(--emerald-soft); border-color: rgba(52,211,153,0.28);
-    color: var(--emerald);
+    background: var(--teal-soft); border-color: var(--border-teal);
+    color: var(--teal);
   }
-  .action-title { font-family: var(--serif); font-size: 20px; font-weight: 700; display: block; }
-  .action-sub { font-size: 12.5px; color: var(--text-dim); display: block; margin-top: 2px; }
-  .action-arrow { color: var(--text-faint); transition: transform 0.2s, color 0.2s; }
-  .action-card:hover .action-arrow { transform: translateX(3px); color: var(--gold); }
+  .action-title { font-size: 18px; font-weight: 800; letter-spacing: 0.01em; display: block; }
+  .action-sub { font-size: 12.5px; color: var(--text-dim); display: block; margin-top: 4px; line-height: 1.4; }
+  .action-arrow { color: var(--text-dim); flex-shrink: 0; }
 
-  .home-foot {
-    margin-top: auto; padding-top: 26px; text-align: center;
-    font-size: 11.5px; color: var(--text-faint); letter-spacing: 0.04em;
+  /* Home Bottom Feature Grid & Step Strip */
+  .home-bottom { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .feat-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 8px; text-align: center;
   }
+  .feat-title { font-size: 13px; font-weight: 800; color: var(--teal); }
+  .feat-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+  .step-strip {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .steps-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11.5px; color: var(--text); font-weight: 600;
+  }
+  .step-pill { display: inline-flex; align-items: center; gap: 5px; }
+  .step-num {
+    width: 19px; height: 19px; border-radius: 50%;
+    background: var(--teal-soft); border: 1px solid var(--border-teal);
+    color: var(--teal); font-size: 10.5px; font-weight: 800;
+    display: grid; place-items: center;
+  }
+  .step-sep { color: var(--text-faint); font-size: 11px; }
+  .strip-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 8px; border-top: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-dim);
+  }
+  .ready-dot-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--teal); box-shadow: 0 0 8px var(--teal);
+  }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .dot.rose { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
 
-  .subhead {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
+  /* Subviews */
+  .subhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .back-btn {
     appearance: none; background: none; border: 0; color: var(--text-dim);
-    font-size: 13.5px; font-weight: 500; cursor: pointer; padding: 6px 2px;
-    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 6px 2px;
   }
   .back-btn:hover { color: var(--text); }
-  .sub-title { font-family: var(--serif); font-size: 20px; font-weight: 700; margin: 0; }
+  .sub-title { font-size: 19px; font-weight: 800; margin: 0; }
 
+  /* Peer Device Card */
+  .peer-device-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(20, 214, 165, 0.12), rgba(56, 189, 248, 0.08));
+    border: 1px solid var(--border-teal);
+  }
+  .peer-device-bar.show { display: flex; }
+  .peer-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .peer-ico {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(20, 214, 165, 0.16); color: var(--teal);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .peer-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 700; }
+  .peer-name { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .peer-tag {
+    font-size: 11px; font-weight: 700; color: var(--teal);
+    background: rgba(20, 214, 165, 0.14); padding: 4px 9px; border-radius: 999px; flex-shrink: 0;
+  }
+
+  /* Banners */
+  .banner {
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+  }
+  .banner.show { display: flex; }
+  .banner.connected { background: var(--teal-soft); border: 1px solid var(--border-teal); color: var(--teal); }
+  .banner.reconnecting { background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
+  .banner.error { background: var(--rose-soft); border: 1px solid rgba(251,113,133,0.35); color: #FDA4AF; }
+
+  /* Cards */
   .card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px;
+    border-radius: var(--radius); padding: 16px;
   }
   .card-label {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 0.11em;
-    color: var(--gold); font-weight: 600; margin-bottom: 12px;
-    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.10em;
+    color: var(--teal); font-weight: 700; margin-bottom: 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
 
+  /* Dropzone & Buttons */
   .dropzone {
-    border: 1.5px dashed rgba(229,192,123,0.32); border-radius: 14px;
-    background: rgba(229,192,123,0.03); padding: 20px 14px; text-align: center;
+    border: 1.5px dashed rgba(20, 214, 165, 0.34); border-radius: 14px;
+    background: rgba(20, 214, 165, 0.03); padding: 18px 12px; text-align: center;
     transition: 0.18s ease;
   }
-  .dropzone.drag { border-color: var(--gold); background: rgba(229,192,123,0.10); }
+  .dropzone.drag { border-color: var(--teal); background: rgba(20, 214, 165, 0.10); }
   .picker-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .btn-primary {
     appearance: none; border: 0; cursor: pointer;
-    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
-    color: #0B0E14; font-weight: 700; font-size: 13.5px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+    color: #041A14; font-weight: 800; font-size: 13.5px;
     padding: 11px 18px; border-radius: 11px;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    transition: transform 0.15s, filter 0.18s;
+    transition: transform 0.14s, filter 0.16s;
   }
-  .btn-primary:hover { filter: brightness(1.07); }
+  .btn-primary:hover { filter: brightness(1.06); }
   .btn-primary:active { transform: scale(0.97); }
-  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-secondary {
     appearance: none; cursor: pointer;
-    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
     color: var(--text); font-weight: 600; font-size: 13.5px;
     padding: 11px 16px; border-radius: 11px;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    transition: 0.16s ease;
   }
-  .btn-secondary:hover { background: rgba(255,255,255,0.09); border-color: var(--border-strong); }
-  .btn-secondary:active { transform: scale(0.97); }
-  .btn-emerald {
-    appearance: none; border: 0; cursor: pointer;
-    background: var(--emerald); color: #062117; font-weight: 700; font-size: 13px;
-    padding: 9px 14px; border-radius: 10px; text-decoration: none;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  .hint-tiny { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.10); border-color: var(--border-teal); }
+  .hint-tiny { font-size: 11.5px; color: var(--text-faint); margin-top: 9px; }
 
-  .pass-card {
-    background: linear-gradient(170deg, #171E2C, #121722);
-    border: 1px solid var(--border-strong); border-radius: var(--radius);
-    padding: 18px; position: relative;
-  }
-  .pass-grid {
-    display: grid; grid-template-columns: 156px 1fr; gap: 16px; align-items: center;
-  }
+  /* Pass Card (QR + PIN) */
+  .pass-grid { display: grid; grid-template-columns: 152px 1fr; gap: 16px; align-items: center; }
   @media (max-width: 420px) {
     .pass-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   }
   .qr-frame {
-    width: 156px; height: 156px; background: #FFFFFF; border-radius: 14px;
-    padding: 10px; display: grid; place-items: center;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    width: 152px; height: 152px; background: #FFFFFF; border-radius: 14px;
+    padding: 9px; display: grid; place-items: center;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.4);
   }
   .qr-frame svg { width: 100%; height: 100%; display: block; }
   .pin-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim); }
   .pin-big {
-    font-family: var(--mono); font-size: 38px; font-weight: 700;
-    letter-spacing: 0.18em; color: var(--gold);
+    font-family: var(--mono); font-size: 36px; font-weight: 800;
+    letter-spacing: 0.18em; color: var(--teal);
     margin: 4px 0 12px; font-variant-numeric: tabular-nums;
   }
   .pin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 420px) { .pin-actions { justify-content: center; } }
 
+  /* PIN Inputs */
   .pin-inputs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 300px; margin: 4px auto 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 296px; margin: 4px auto 14px;
   }
   .pin-box {
-    width: 100%; aspect-ratio: 1 / 1.08; text-align: center;
-    font-family: var(--mono); font-size: 28px; font-weight: 700;
-    background: #0D111A; color: var(--gold);
-    border: 1.5px solid var(--border); border-radius: 13px;
-    outline: none; transition: 0.16s ease;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+    width: 100%; aspect-ratio: 1 / 1.06; text-align: center;
+    font-family: var(--mono); font-size: 28px; font-weight: 800;
+    background: #0A101B; color: var(--teal);
+    border: 1.5px solid var(--border); border-radius: 13px; outline: none;
   }
-  .pin-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(229,192,123,0.16); }
+  .pin-box:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(20, 214, 165, 0.16); }
 
+  /* Scanner */
   .scanner-box {
     display: none; position: relative; border-radius: 14px; overflow: hidden;
-    background: #000; border: 1px solid var(--border-strong); margin-top: 12px;
-    aspect-ratio: 4 / 3;
+    background: #000; border: 1px solid var(--border-teal); margin-top: 12px; aspect-ratio: 4 / 3;
   }
   .scanner-box.active { display: block; }
   .scanner-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .reticle {
     position: absolute; inset: 18%; pointer-events: none;
-    border: 2px solid rgba(229,192,123,0.85); border-radius: 14px;
-    box-shadow: 0 0 0 999px rgba(0,0,0,0.42);
+    border: 2px solid var(--teal); border-radius: 14px;
+    box-shadow: 0 0 0 999px rgba(0,0,0,0.45);
   }
   .scanner-close {
     position: absolute; top: 10px; right: 10px; z-index: 2;
-    background: rgba(11,14,20,0.78); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(8,13,20,0.82); color: #fff; border: 1px solid rgba(255,255,255,0.2);
     border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
   }
 
-  .banner {
-    display: none; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 500;
-  }
-  .banner.show { display: flex; }
-  .banner.connected { background: var(--emerald-soft); border: 1px solid rgba(52,211,153,0.3); color: var(--emerald); }
-  .banner.reconnecting { background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
-  .banner.error { background: var(--rose-soft); border: 1px solid rgba(251,113,133,0.35); color: #FDA4AF; }
-
-  .stats-grid {
-    display: none; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  }
+  /* Synced Stats */
+  .stats-grid { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stats-grid.show { display: grid; }
   .stat-cell {
-    background: #101520; border: 1px solid var(--border); border-radius: 12px;
+    background: #0B111C; border: 1px solid var(--border); border-radius: 12px;
     padding: 10px; text-align: center;
   }
-  .stat-val {
-    font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .stat-key { font-size: 10.5px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+  .stat-val { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .stat-key { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
 
+  /* File List */
   .file-list { display: flex; flex-direction: column; gap: 9px; }
   .file-item {
-    background: #101520; border: 1px solid var(--border); border-radius: 13px;
-    padding: 12px 13px; display: flex; flex-direction: column; gap: 8px;
+    background: #0B111C; border: 1px solid var(--border); border-radius: 13px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
   }
-  .file-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .file-item.done { border-color: rgba(20, 214, 165, 0.28); }
+  .file-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .file-lead { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .thumb {
+    width: 42px; height: 42px; border-radius: 9px; object-fit: cover;
+    background: #141E30; border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .file-info { min-width: 0; flex: 1; }
   .file-name {
-    font-size: 13.5px; font-weight: 600; color: var(--text);
-    word-break: break-word; line-height: 1.3;
+    font-size: 13.5px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .file-meta {
     font-size: 11.5px; color: var(--text-dim); margin-top: 3px;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-variant-numeric: tabular-nums;
   }
-  .badge-ok {
-    color: var(--emerald); background: var(--emerald-soft);
+  .badge-sent, .badge-recv {
+    color: var(--teal); background: var(--teal-soft); border: 1px solid rgba(20,214,165,0.28);
+    padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  }
+  .badge-sync {
+    color: var(--sky); background: var(--sky-soft);
+    padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  }
+  .badge-dim {
+    color: var(--text-dim); background: rgba(255,255,255,0.06);
     padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
   }
-  .badge-gold {
-    color: var(--gold); background: var(--gold-soft);
-    padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
-  }
-  .prog-track {
-    height: 6px; width: 100%; background: rgba(255,255,255,0.06);
-    border-radius: 999px; overflow: hidden;
-  }
+  .prog-track { height: 6px; width: 100%; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
   .prog-fill {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--emerald));
+    background: linear-gradient(90deg, var(--sky), var(--teal));
     transition: width 0.14s linear;
   }
-  .file-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .rm-btn {
-    background: none; border: 0; color: var(--text-faint); font-size: 16px;
-    cursor: pointer; padding: 0 4px; line-height: 1;
-  }
+  .rm-btn { background: none; border: 0; color: var(--text-faint); font-size: 18px; cursor: pointer; padding: 0 4px; }
   .rm-btn:hover { color: var(--rose); }
 
+  /* Storage Row */
   .storage-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 11px 14px; border-radius: 12px; background: #101520; border: 1px solid var(--border);
+    padding: 11px 14px; border-radius: 12px; background: #0B111C; border: 1px solid var(--border);
     font-size: 12.5px; color: var(--text-dim);
   }
   .storage-row strong { color: var(--text); }
 
+  /* Note */
   .note-row { display: flex; gap: 8px; }
   .note-input {
-    flex: 1; background: #0D111A; border: 1px solid var(--border); border-radius: 10px;
+    flex: 1; background: #080D14; border: 1px solid var(--border); border-radius: 10px;
     padding: 10px 12px; color: var(--text); font-size: 13px; outline: none;
   }
-  .note-input:focus { border-color: var(--border-strong); }
-  .note-inbox { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .note-inbox { display: flex; flex-direction: column; gap: 8px; }
   .note-bubble {
-    background: #0D111A; border: 1px solid var(--border); border-radius: 11px;
-    padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #080D14; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     word-break: break-word;
   }
 
+  /* Offline Drawer */
   details.drawer {
     background: rgba(255,255,255,0.02); border: 1px solid var(--border);
     border-radius: 13px; padding: 11px 14px;
   }
   details.drawer summary {
-    cursor: pointer; font-size: 12.5px; color: var(--text-dim); font-weight: 500;
+    cursor: pointer; font-size: 12.5px; color: var(--text-dim); font-weight: 600;
     list-style: none; display: flex; align-items: center; justify-content: space-between;
   }
   details.drawer summary::-webkit-details-marker { display: none; }
   .drawer-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
   textarea.code-box {
-    width: 100%; min-height: 68px; resize: vertical;
-    background: #0B0E14; border: 1px solid var(--border); border-radius: 10px;
+    width: 100%; min-height: 64px; resize: vertical;
+    background: #080D14; border: 1px solid var(--border); border-radius: 10px;
     color: var(--text-dim); font-family: var(--mono); font-size: 11px; padding: 9px;
   }
 
+  /* Modal */
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 50;
-    background: rgba(5, 7, 11, 0.76); backdrop-filter: blur(8px);
+    background: rgba(4, 8, 14, 0.78); backdrop-filter: blur(8px);
     align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    width: 100%; max-width: 390px; background: #141A26;
-    border: 1px solid var(--border-strong); border-radius: 20px; padding: 20px;
+    width: 100%; max-width: 380px; background: #101724;
+    border: 1px solid var(--border-teal); border-radius: 20px; padding: 20px;
     display: flex; flex-direction: column; gap: 12px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
   }
   .modal-head { display: flex; align-items: center; justify-content: space-between; }
-  .modal-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; }
+  .modal-head h3 { margin: 0; font-size: 19px; font-weight: 800; }
 
   .toast {
     position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
-    background: #1C2434; color: var(--text); border: 1px solid var(--border-strong);
-    padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    background: #172234; color: var(--text); border: 1px solid var(--border-teal);
+    padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
     opacity: 0; pointer-events: none; transition: 0.22s ease; z-index: 80;
     box-shadow: 0 10px 28px rgba(0,0,0,0.5); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
   }
@@ -429,15 +432,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=90337fb5bd">
-<link rel="apple-touch-icon" href="./icon-192.png?v=90337fb5bd">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7f1b895458">
+<link rel="apple-touch-icon" href="./icon-192.png?v=7f1b895458">
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <button class="brand" id="brandHomeBtn" type="button" aria-label="directdrop home">
-      <span class="crest">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <span class="logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 17V7m0 0L4.5 10.5M8 7l3.5 3.5"/>
           <path d="M16 7v10m0 0l-3.5-3.5M16 17l3.5-3.5"/>
         </svg>
@@ -446,10 +449,6 @@
     </button>
     <div class="header-right">
       <span class="pill-bg" id="bgPill">● BG Active</span>
-      <span class="status-dot-wrap" id="statusWrap" title="Connection status">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Ready</span>
-      </span>
       <button class="btn-ghost" id="shareAppBtn" type="button">Share App</button>
     </div>
   </header>
@@ -458,61 +457,96 @@
     <!-- HOME VIEW -->
     <section class="view active" id="viewHome">
       <div class="hero">
-        <div class="orbit-wrap">
-          <div class="orbit-ring"></div>
-          <div class="orbit-ring r2"></div>
-          <div class="orbit-core">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E5C07B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 17V7m0 0L4.5 10.5M8 7l3.5 3.5"/>
-              <path d="M16 7v10m0 0l-3.5-3.5M16 17l3.5-3.5"/>
-            </svg>
-          </div>
+        <h1>Lossless P2P File Transfer</h1>
+        <p>Android • iOS • Windows • macOS — Direct storage-to-storage, no limit gb</p>
+        <div class="this-device-chip">
+          <span>This device:</span>
+          <strong id="myDeviceName">Detecting…</strong>
         </div>
-        <h1>Direct, lossless transfer.</h1>
-        <p>Storage-to-storage peer transfer across Android, iOS, Windows &amp; macOS with zero compression.</p>
       </div>
 
       <div class="action-stack">
         <button class="action-card" id="goSendBtn" type="button">
           <div class="action-left">
             <div class="action-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 19V5m0 0l-6 6m6-6l6 6"/>
               </svg>
             </div>
             <div>
-              <span class="action-title">Send</span>
-              <span class="action-sub">Select original photos, videos, APKs or folders</span>
+              <span class="action-title">SEND FILES</span>
+              <span class="action-sub">Select original photos, 4K videos, documents, APKs &amp; folders — instant QR code &amp; 4-digit PIN</span>
             </div>
           </div>
-          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
         </button>
 
         <button class="action-card" id="goRecvBtn" type="button">
           <div class="action-left">
             <div class="action-icon recv">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 5v14m0 0l-6-6m6 6l6-6"/>
               </svg>
             </div>
             <div>
-              <span class="action-title">Receive</span>
-              <span class="action-sub">Scan QR code or enter 4-digit PIN</span>
+              <span class="action-title">RECEIVE FILES</span>
+              <span class="action-sub">Scan Sender's QR code or enter 4-digit PIN — auto-saves directly to Gallery &amp; storage</span>
             </div>
           </div>
-          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
         </button>
       </div>
 
-      <div class="home-foot">Original quality • no limit gb • Auto-resume</div>
+      <div class="home-bottom">
+        <div class="feat-grid">
+          <div class="feat-card">
+            <div class="feat-title">Up to 60 MB/s</div>
+            <div class="feat-sub">Local Wi-Fi P2P</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-title">Lossless</div>
+            <div class="feat-sub">SHA-256 Verified</div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-title">no limit gb</div>
+            <div class="feat-sub">Direct Storage</div>
+          </div>
+        </div>
+        <div class="step-strip">
+          <div class="steps-row">
+            <span class="step-pill"><span class="step-num">1</span>Pick Files</span>
+            <span class="step-sep">→</span>
+            <span class="step-pill"><span class="step-num">2</span>QR / PIN</span>
+            <span class="step-sep">→</span>
+            <span class="step-pill"><span class="step-num">3</span>Instant P2P</span>
+          </div>
+          <div class="strip-foot">
+            <span class="ready-dot-inline"><span class="dot" id="homeDot"></span><span id="homeStatusText">Encrypted WebRTC Ready</span></span>
+            <span>Auto-Resume Enabled</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- SEND VIEW -->
     <section class="view" id="viewSend">
       <div class="subhead">
         <button class="back-btn" id="sendBackBtn" type="button">← Back</button>
-        <h2 class="sub-title">Send</h2>
+        <h2 class="sub-title">Send Files</h2>
         <span style="width:48px"></span>
+      </div>
+
+      <div class="peer-device-bar" id="sendPeerCard">
+        <div class="peer-left">
+          <div class="peer-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <div style="min-width:0">
+            <div class="peer-label">Connected Receiver</div>
+            <div class="peer-name" id="sendPeerName">Device</div>
+          </div>
+        </div>
+        <span class="peer-tag" id="sendPeerState">Connected</span>
       </div>
 
       <div class="banner" id="sendBanner">
@@ -522,25 +556,31 @@
 
       <div class="card">
         <div class="card-label">
-          <span>1. Files</span>
-          <span id="sendSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:500;">0 selected</span>
+          <span>1. Select Files (Max Quality)</span>
+          <span id="sendSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:600;">0 selected</span>
         </div>
         <div class="dropzone" id="dropzone">
           <div class="picker-row">
             <button class="btn-primary" id="pickFilesBtn" type="button">+ Add Files</button>
             <button class="btn-secondary" id="pickFolderBtn" type="button">+ Folder</button>
           </div>
-          <div class="hint-tiny">Raw original bytes • No photo or video re-encoding</div>
+          <div class="hint-tiny">Original raw bytes • Zero photo/video compression</div>
           <input type="file" id="fileInput" multiple hidden>
           <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
         </div>
         <div class="file-list" id="sendFileList" style="margin-top:12px;"></div>
       </div>
 
-      <div class="pass-card">
+      <div class="stats-grid" id="sendStats">
+        <div class="stat-cell"><div class="stat-val" id="sendSpeed">0 MB/s</div><div class="stat-key">Synced Speed</div></div>
+        <div class="stat-cell"><div class="stat-val" id="sendEta">--</div><div class="stat-key">ETA</div></div>
+        <div class="stat-cell"><div class="stat-val" id="sendPct">0%</div><div class="stat-key">Delivered</div></div>
+      </div>
+
+      <div class="card">
         <div class="card-label">
-          <span>2. Transfer Pass</span>
-          <span id="sendPeerBadge" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:500;">Scan or enter PIN</span>
+          <span>2. Pair Receiver</span>
+          <span id="sendNetBadge" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:600;">Ready</span>
         </div>
         <div class="pass-grid">
           <div class="qr-frame" id="qrMount" aria-label="Transfer QR code"></div>
@@ -555,22 +595,16 @@
         </div>
       </div>
 
-      <div class="stats-grid" id="sendStats">
-        <div class="stat-cell"><div class="stat-val" id="sendSpeed">0 MB/s</div><div class="stat-key">Speed</div></div>
-        <div class="stat-cell"><div class="stat-val" id="sendEta">--</div><div class="stat-key">ETA</div></div>
-        <div class="stat-cell"><div class="stat-val" id="sendPct">0%</div><div class="stat-key">Progress</div></div>
-      </div>
-
       <div class="card" id="sendNoteCard" style="display:none;">
         <div class="card-label"><span>Quick Note</span></div>
         <div class="note-row">
-          <input class="note-input" id="sendNoteInput" type="text" placeholder="Send text or link directly…">
+          <input class="note-input" id="sendNoteInput" type="text" placeholder="Send text or link to connected device…">
           <button class="btn-secondary" id="sendNoteBtn" type="button">Send</button>
         </div>
       </div>
 
       <details class="drawer">
-        <summary><span>Offline / Hotspot Mode</span><span>▾</span></summary>
+        <summary><span>Offline / Hotspot Mode (No Internet)</span><span>▾</span></summary>
         <div class="drawer-body">
           <button class="btn-secondary" id="offCreateOfferBtn" type="button">Generate Offline Offer</button>
           <textarea class="code-box" id="offOfferOut" readonly placeholder="Offer code appears here…"></textarea>
@@ -584,8 +618,21 @@
     <section class="view" id="viewRecv">
       <div class="subhead">
         <button class="back-btn" id="recvBackBtn" type="button">← Back</button>
-        <h2 class="sub-title">Receive</h2>
+        <h2 class="sub-title">Receive Files</h2>
         <span style="width:48px"></span>
+      </div>
+
+      <div class="peer-device-bar" id="recvPeerCard">
+        <div class="peer-left">
+          <div class="peer-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <div style="min-width:0">
+            <div class="peer-label">Connected Sender</div>
+            <div class="peer-name" id="recvPeerName">Device</div>
+          </div>
+        </div>
+        <span class="peer-tag" id="recvPeerState">Connected</span>
       </div>
 
       <div class="banner" id="recvBanner">
@@ -614,20 +661,20 @@
       </div>
 
       <div class="storage-row">
-        <div>Save to: <strong id="storageLabel">Downloads</strong></div>
+        <div>Auto-save: <strong id="storageLabel">Gallery &amp; Downloads</strong></div>
         <button class="btn-ghost" id="chooseFolderBtn" type="button" style="padding:6px 11px;font-size:12px;">Choose Folder</button>
       </div>
 
       <div class="stats-grid" id="recvStats">
         <div class="stat-cell"><div class="stat-val" id="recvSpeed">0 MB/s</div><div class="stat-key">Speed</div></div>
         <div class="stat-cell"><div class="stat-val" id="recvEta">--</div><div class="stat-key">ETA</div></div>
-        <div class="stat-cell"><div class="stat-val" id="recvPct">0%</div><div class="stat-key">Progress</div></div>
+        <div class="stat-cell"><div class="stat-val" id="recvPct">0%</div><div class="stat-key">Received</div></div>
       </div>
 
       <div class="card" id="recvFilesCard" style="display:none;">
         <div class="card-label">
           <span>Incoming Files</span>
-          <span id="recvSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:500;"></span>
+          <span id="recvSummary" style="color:var(--text-dim);letter-spacing:0;text-transform:none;font-weight:600;"></span>
         </div>
         <div class="file-list" id="recvFileList"></div>
       </div>
@@ -638,7 +685,7 @@
       </div>
 
       <details class="drawer">
-        <summary><span>Offline / Hotspot Mode</span><span>▾</span></summary>
+        <summary><span>Offline / Hotspot Mode (No Internet)</span><span>▾</span></summary>
         <div class="drawer-body">
           <textarea class="code-box" id="offOfferIn" placeholder="Paste Sender's Offer code here…"></textarea>
           <button class="btn-primary" id="offCreateAnswerBtn" type="button">Generate Answer</button>
@@ -719,6 +766,62 @@
     crypto.getRandomValues(a);
     return String(1000 + (a[0] % 9000));
   }
+  function isMediaFile(name, mime) {
+    const m = (mime || '').toLowerCase();
+    if (m.startsWith('image/') || m.startsWith('video/')) return true;
+    return /\.(jpe?g|png|webp|heic|heif|gif|bmp|dng|raw|mp4|mov|mkv|webm|3gp|m4v)$/i.test(name || '');
+  }
+  function isImageFile(name, mime) {
+    const m = (mime || '').toLowerCase();
+    if (m.startsWith('image/')) return true;
+    return /\.(jpe?g|png|webp|gif|bmp)$/i.test(name || '');
+  }
+  function guessMime(name, rawMime) {
+    if (/\.apk$/i.test(name || '')) return 'application/octet-stream';
+    if (rawMime && rawMime !== 'application/octet-stream') return rawMime;
+    const ext = (name || '').split('.').pop().toLowerCase();
+    const map = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+      heic: 'image/heic', heif: 'image/heif', gif: 'image/gif',
+      mp4: 'video/mp4', mov: 'video/quicktime', mkv: 'video/x-matroska', webm: 'video/webm', m4v: 'video/mp4',
+      mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', pdf: 'application/pdf', zip: 'application/zip'
+    };
+    return map[ext] || rawMime || 'application/octet-stream';
+  }
+
+  /* Detect Device Name & Model cleanly */
+  let myDeviceLabel = 'Unknown Device';
+  async function detectDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    let label = '';
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        const hi = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+        if (hi.model) {
+          label = hi.model + (hi.platform ? ' (' + hi.platform + ')' : '');
+        } else if (hi.platform) {
+          label = hi.platform + ' Device';
+        }
+      }
+    } catch {}
+    if (!label) {
+      if (/iPhone/i.test(ua)) label = 'iPhone (iOS)';
+      else if (/iPad/i.test(ua)) label = 'iPad (iPadOS)';
+      else if (/Android/i.test(ua)) {
+        const m = ua.match(/Android [^;]+;\s*([^;)]+?)(?:\s+Build|\))/i);
+        const model = m && m[1] && m[1].trim() !== 'K' ? m[1].trim() : '';
+        label = model ? model + ' (Android)' : 'Android Phone';
+      } else if (/Macintosh|Mac OS/i.test(ua)) label = 'Mac (macOS)';
+      else if (/Windows/i.test(ua)) label = 'Windows PC';
+      else if (/Linux/i.test(ua)) label = 'Linux Device';
+      else label = 'Web Device';
+    }
+    myDeviceLabel = label;
+    const el = $('myDeviceName');
+    if (el) el.textContent = label;
+  }
+  detectDeviceLabel();
+
   async function copyText(str) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -741,15 +844,15 @@
   (function injectManifest() {
     try {
       if (document.querySelector('link[rel="manifest"]')) return;
-      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#0B0E14"/><rect x="14" y="14" width="164" height="164" rx="34" fill="#161C29" stroke="#E5C07B" stroke-width="4"/><path d="M68 134V58m0 0L44 82m24-24l24 24M124 58v76m0 0l-24-24m24 24l24-24" fill="none" stroke="#E5C07B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#080D14"/><rect x="14" y="14" width="164" height="164" rx="34" fill="#14D6A5"/><path d="M68 134V58m0 0L44 82m24-24l24 24M124 58v76m0 0l-24-24m24 24l24-24" fill="none" stroke="#041A14" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
       const manifest = {
         name: 'directdrop',
         short_name: 'directdrop',
         start_url: '.',
         display: 'standalone',
-        background_color: '#0B0E14',
-        theme_color: '#0B0E14',
+        background_color: '#080D14',
+        theme_color: '#080D14',
         icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
       };
       const link = document.createElement('link');
@@ -760,7 +863,7 @@
   })();
 
   /* =====================================================================
-     PURE-JS REED-SOLOMON QR CODE SVG ENCODER (Byte mode, ECC-L, V1-V6)
+     PURE-JS REED-SOLOMON QR CODE SVG ENCODER
      ===================================================================== */
   const QR = (() => {
     const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
@@ -906,13 +1009,13 @@
         }
       }
       const V = N + 4;
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V} ${V}" shape-rendering="crispEdges"><rect width="${V}" height="${V}" fill="#fff"/><path d="${path}" fill="#0B0E14"/></svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V} ${V}" shape-rendering="crispEdges"><rect width="${V}" height="${V}" fill="#fff"/><path d="${path}" fill="#080D14"/></svg>`;
     }
     return { makeSvg };
   })();
 
   /* =====================================================================
-     INLINE BLOB WEB WORKER (Incremental FIPS 180-4 SHA-256 + Heartbeat)
+     INLINE BLOB WEB WORKER (SHA-256 + Heartbeat)
      ===================================================================== */
   const WORKER_SRC = `
     const K = new Uint32Array([
@@ -1116,7 +1219,7 @@
   })();
 
   /* =====================================================================
-     BATCHED INDEXEDDB CHUNK RESUME STORE (High-Speed Transactions)
+     BATCHED INDEXEDDB RESUME STORE
      ===================================================================== */
   const ResumeDB = (() => {
     let dbp = null;
@@ -1183,7 +1286,35 @@
   })();
 
   /* =====================================================================
-     SPEC-COMPLIANT MQTT 3.1.1 OVER WSS CLIENT
+     SEQUENTIAL AUTO-SAVE QUEUE (Saves directly to Gallery/Downloads without manual button)
+     ===================================================================== */
+  const AutoSaveQueue = (() => {
+    let chain = Promise.resolve();
+    return {
+      enqueue(blob, filename) {
+        chain = chain.then(async () => {
+          const url = URL.createObjectURL(blob);
+          try {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.rel = 'noopener';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } catch {}
+          // Space out consecutive browser downloads so Android Chrome saves all photos/videos reliably
+          await new Promise((r) => setTimeout(r, 420));
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 12000);
+        });
+        return chain;
+      }
+    };
+  })();
+
+  /* =====================================================================
+     MQTT 3.1.1 OVER WSS + MULTI-TRANSPORT SIGNALING HUB
      ===================================================================== */
   class MqttWss {
     constructor(url, topic, onMsg, onState) {
@@ -1281,16 +1412,13 @@
     }
   }
 
-  /* =====================================================================
-     MULTI-TRANSPORT SIGNALING HUB (Fresh-Timestamp Filtered)
-     ===================================================================== */
   class SignalHub {
     constructor(room, peerId, onSignal, onNetChange) {
       this.room = room;
       this.peerId = peerId;
       this.onSignal = onSignal;
       this.onNetChange = onNetChange;
-      this.topic = 'dd_room_v7_' + room;
+      this.topic = 'dd_room_v8_' + room;
       this.seen = new Set();
       this.frags = new Map();
       this.closed = false;
@@ -1423,21 +1551,31 @@
   }
 
   /* =====================================================================
-     WEBRTC 4-LANE STRIPED ENGINE (SCTP-SAFE CHUNKS + ICE QUEUE + RESUME)
+     WEBRTC 4-LANE ENGINE WITH STUN + TURN FALLBACK & BIDIRECTIONAL SYNC
      ===================================================================== */
   const ICE_CFG = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:stun.relay.metered.ca:80' },
+      {
+        urls: [
+          'turn:global.relay.metered.ca:80',
+          'turn:global.relay.metered.ca:80?transport=tcp',
+          'turn:global.relay.metered.ca:443',
+          'turns:global.relay.metered.ca:443?transport=tcp'
+        ],
+        username: 'e8dd65b92f6dde43c1a272a9',
+        credential: '3kY5u7j9W1q6R2t8'
+      }
     ],
     iceCandidatePoolSize: 6
   };
   const LANES = 4;
-  const HEADER_BYTES = 12; // [fileIdx:u16, flags:u16, offHi:u32, offLo:u32]
-  const SAFE_CHUNK_CAP = 65520; // 65520 + 12 = 65532 < 65536 universal SCTP limit
-  const HIGH_WATER = 1024 * 1024; // 1 MB per lane (4 MB aggregate — fast without choking ctrl)
+  const HEADER_BYTES = 12;
+  const SAFE_CHUNK_CAP = 65520;
+  const HIGH_WATER = 1024 * 1024;
   const LOW_WATER = 256 * 1024;
 
   function getSafeChunkSize(pc) {
@@ -1488,6 +1626,7 @@
   const state = {
     role: 'home',
     peerId: genId(10),
+    peerDeviceName: '',
     pin: '',
     hub: null,
     pc: null,
@@ -1503,11 +1642,11 @@
     disconnectGraceTimer: null,
     manifestRetryTimer: null,
     lastActivity: 0,
-    sendFiles: [],
+    sendFiles: [], // { file, name, size, type, dims, thumbUrl, sent, acked, dispatchedDone, confirmedSent, sha }
     sending: false,
     sendStartTs: 0,
-    sendBytesSession: 0,
-    recvFiles: new Map(),
+    sendAckBaseline: 0,
+    recvFiles: new Map(), // idx -> { idx, name, size, type, dims, received, nextExpected, pendingMap, idbQueue, idbPrefix, writable, hashId, hashable, done, finalizing, writeChain, expectedSha, computedSha, verified, savedWhere, thumbUrl, lastAckSent }
     recvOrder: [],
     dirHandle: null,
     recvStartTs: 0,
@@ -1517,14 +1656,6 @@
     lastUiPaint: 0
   };
 
-  function setStatus(mode, text) {
-    const dot = $('statusDot');
-    dot.classList.remove('online', 'offline');
-    if (mode === 'online') dot.classList.add('online');
-    else if (mode === 'offline') dot.classList.add('offline');
-    $('statusText').textContent = text;
-  }
-
   function setBanner(role, kind, text, showReconnect = false) {
     const el = $(role === 'send' ? 'sendBanner' : 'recvBanner');
     const tx = $(role === 'send' ? 'sendBannerText' : 'recvBannerText');
@@ -1532,6 +1663,19 @@
     el.className = 'banner ' + (kind ? ('show ' + kind) : '');
     tx.textContent = text;
     btn.style.display = showReconnect ? 'inline-flex' : 'none';
+  }
+
+  function updatePeerDeviceCard(role, name, badgeText) {
+    const card = $(role === 'send' ? 'sendPeerCard' : 'recvPeerCard');
+    const nameEl = $(role === 'send' ? 'sendPeerName' : 'recvPeerName');
+    const tagEl = $(role === 'send' ? 'sendPeerState' : 'recvPeerState');
+    if (name) {
+      nameEl.textContent = name;
+      tagEl.textContent = badgeText || 'Connected';
+      card.classList.add('show');
+    } else {
+      card.classList.remove('show');
+    }
   }
 
   const worker = new WorkerBridge((now) => {
@@ -1568,6 +1712,9 @@
     state.reconnecting = false;
     state.activeSid = '';
     state.answeredOid = '';
+    state.peerDeviceName = '';
+    updatePeerDeviceCard('send', '', '');
+    updatePeerDeviceCard('recv', '', '');
   }
 
   function showView(v) {
@@ -1614,12 +1761,13 @@
     if (!keepPin || !state.pin) state.pin = genPin();
     state.activeSid = '';
     $('sendPinDisplay').textContent = state.pin;
-    $('qrMount').innerHTML = QR.makeSvg('DD7:' + state.pin);
+    $('qrMount').innerHTML = QR.makeSvg('DD8:' + state.pin);
     setBanner('send', '', '');
-    $('sendPeerBadge').textContent = 'Scan or enter PIN';
+    updatePeerDeviceCard('send', '', '');
 
     state.hub = new SignalHub(state.pin, state.peerId, handleSendSignal, (ok) => {
-      setStatus(ok ? 'online' : 'offline', ok ? 'Online' : 'Offline');
+      $('sendNetBadge').textContent = ok ? 'Online' : 'Offline';
+      $('homeDot').className = 'dot' + (ok ? '' : ' amber');
     });
   }
 
@@ -1633,8 +1781,12 @@
       state.activeSid = sid;
       state.offerInFlight = true;
       state.offerTs = Date.now();
-      BackgroundShield.arm('Connecting peer…');
-      setBanner('send', 'reconnecting', 'Pairing with receiver…');
+      if (msg.dev) {
+        state.peerDeviceName = msg.dev;
+        updatePeerDeviceCard('send', msg.dev, 'Pairing…');
+      }
+      BackgroundShield.arm('Pairing…');
+      setBanner('send', 'reconnecting', 'Pairing with ' + (msg.dev || 'receiver') + '…');
       await startOffer(false, sid);
     } else if (msg.t === 'answer' && state.pc) {
       if (msg.sid && state.activeSid && msg.sid !== state.activeSid) return;
@@ -1690,7 +1842,7 @@
       return JSON.stringify(pc.localDescription);
     }
     const oid = genId(6);
-    state.hub.send({ t: 'offer', sid, oid, sdp: pc.localDescription.sdp });
+    state.hub.send({ t: 'offer', sid, oid, dev: myDeviceLabel, sdp: pc.localDescription.sdp });
   }
 
   function waitIceComplete(pc) {
@@ -1711,16 +1863,20 @@
       state.offerInFlight = false;
       state.lastActivity = Date.now();
       clearTimeout(state.disconnectGraceTimer);
-      setStatus('online', 'Connected');
       BackgroundShield.arm('Connected');
+
+      // Exchange real device names immediately over P2P channel
+      try { ch.send(JSON.stringify({ t: 'device_info', name: myDeviceLabel })); } catch {}
+
       if (state.role === 'send') {
-        $('sendPeerBadge').textContent = 'Connected ✓';
         $('sendNoteCard').style.display = 'block';
-        setBanner('send', 'connected', 'Connected — ready to transfer');
+        updatePeerDeviceCard('send', state.peerDeviceName || 'Receiver Device', 'Connected');
+        setBanner('send', 'connected', 'Connected — ready to send');
         sendManifest();
       } else {
         clearInterval(state._helloTimer);
-        setBanner('recv', 'connected', 'Connected to Sender');
+        updatePeerDeviceCard('recv', state.peerDeviceName || 'Sender Device', 'Connected');
+        setBanner('recv', 'connected', 'Connected — waiting for files');
       }
     };
     ch.onclose = () => {
@@ -1731,13 +1887,18 @@
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === 'ping') {
         try { ch.send(JSON.stringify({ t: 'pong', ts: m.ts })); } catch {}
-      } else if (m.t === 'pong') {
-        // lastActivity already refreshed
+      } else if (m.t === 'device_info' && m.name) {
+        state.peerDeviceName = m.name;
+        updatePeerDeviceCard(state.role, m.name, 'Connected');
       } else if (m.t === 'manifest' && state.role === 'recv') {
         onRecvManifest(m.files);
       } else if (m.t === 'sync' && state.role === 'send') {
         clearTimeout(state.manifestRetryTimer);
         onSenderSync(m.progress || {});
+      } else if (m.t === 'ack' && state.role === 'send') {
+        onSenderAck(m.idx, m.received);
+      } else if (m.t === 'file_received' && state.role === 'send') {
+        onSenderFileConfirmed(m.idx, m.verified);
       } else if (m.t === 'file_done' && state.role === 'recv') {
         onRecvFileHash(m.idx, m.sha);
       } else if (m.t === 'note') {
@@ -1751,13 +1912,10 @@
     const files = state.sendFiles.map((f, idx) => ({
       idx, name: f.name, size: f.size, type: f.type, dims: f.dims
     }));
-    try {
-      state.ctrl.send(JSON.stringify({ t: 'manifest', files }));
-    } catch {}
-    // Safety retry if receiver didn't ack with sync yet
+    try { state.ctrl.send(JSON.stringify({ t: 'manifest', files })); } catch {}
     clearTimeout(state.manifestRetryTimer);
     state.manifestRetryTimer = setTimeout(() => {
-      if (state.connected && !state.sending && state.sendFiles.some((f) => !f.done)) {
+      if (state.connected && !state.sending && state.sendFiles.some((f) => !f.confirmedSent)) {
         sendManifest();
       }
     }, 2000);
@@ -1766,15 +1924,51 @@
   function onSenderSync(progressMap) {
     let resumedFrom = 0;
     state.sendFiles.forEach((f, idx) => {
-      const p = progressMap[idx] || 0;
+      const p = Math.min(progressMap[idx] || 0, f.size);
       if (p > 0 && p < f.size) resumedFrom += p;
-      f.sent = Math.min(p, f.size);
-      if (f.sent >= f.size && f.size > 0) f.done = true;
+      f.sent = p;
+      f.acked = p;
+      if (p >= f.size && f.size > 0) {
+        f.dispatchedDone = true;
+        f.confirmedSent = true;
+      }
     });
+    if (!state.sendStartTs) {
+      state.sendStartTs = Date.now();
+      state.sendAckBaseline = state.sendFiles.reduce((a, f) => a + f.acked, 0);
+    }
     if (resumedFrom > 0) {
       setBanner('send', 'connected', 'Resumed from ' + fmtBytes(resumedFrom) + ' ✓');
     }
+    paintSendProgress(true);
     pumpSendQueue();
+  }
+
+  /* Receiver confirmed exact bytes received -> keeps BOTH progress bars 100% in sync */
+  function onSenderAck(idx, receivedBytes) {
+    const f = state.sendFiles[idx];
+    if (!f) return;
+    f.acked = Math.max(f.acked, Math.min(receivedBytes, f.size));
+    paintSendProgress(false);
+  }
+
+  /* Receiver finished & saved the complete file -> NOW mark file as Sent ✓ on Sender */
+  function onSenderFileConfirmed(idx, verified) {
+    const f = state.sendFiles[idx];
+    if (!f) return;
+    f.acked = f.size;
+    f.sent = f.size;
+    f.dispatchedDone = true;
+    f.confirmedSent = true;
+    f.verified = !!verified;
+    paintSendProgress(true);
+
+    if (state.sendFiles.length && state.sendFiles.every((x) => x.confirmedSent)) {
+      const peer = state.peerDeviceName || 'Receiver';
+      setBanner('send', 'connected', 'Sent ✓ — All files received by ' + peer);
+      updatePeerDeviceCard('send', peer, 'All Sent ✓');
+      BackgroundShield.updateMedia('All files sent ✓');
+    }
   }
 
   async function waitLanesOpen() {
@@ -1789,13 +1983,18 @@
 
   async function pumpSendQueue() {
     if (state.sending || !state.connected) return;
-    const nextIdx = state.sendFiles.findIndex((f) => !f.done);
+    const nextIdx = state.sendFiles.findIndex((f) => !f.dispatchedDone);
     if (nextIdx === -1) return;
 
     state.sending = true;
     BackgroundShield.arm('Sending files…');
     $('sendStats').classList.add('show');
-    if (!state.sendStartTs) { state.sendStartTs = Date.now(); state.sendBytesSession = 0; }
+    if (!state.sendStartTs) {
+      state.sendStartTs = Date.now();
+      state.sendAckBaseline = state.sendFiles.reduce((a, f) => a + f.acked, 0);
+    }
+    updatePeerDeviceCard('send', state.peerDeviceName || 'Receiver Device', 'Sending…');
+    setBanner('send', 'connected', 'Sending to ' + (state.peerDeviceName || 'Receiver') + '…');
 
     const lanesReady = await waitLanesOpen();
     if (!lanesReady) {
@@ -1808,7 +2007,7 @@
 
     for (let idx = 0; idx < state.sendFiles.length; idx++) {
       const item = state.sendFiles[idx];
-      if (item.done) continue;
+      if (item.dispatchedDone) continue;
       const hashId = 's_' + idx + '_' + Date.now();
       const canHash = item.sent === 0;
       if (canHash) worker.initHash(hashId);
@@ -1819,10 +2018,7 @@
       while (offset < item.size) {
         if (!state.connected) { state.sending = false; return; }
         const openLanes = state.lanes.filter((l) => l.readyState === 'open');
-        if (!openLanes.length) {
-          await new Promise((r) => setTimeout(r, 120));
-          continue;
-        }
+        if (!openLanes.length) { await new Promise((r) => setTimeout(r, 120)); continue; }
 
         const lane = openLanes[laneCursor % openLanes.length];
         laneCursor++;
@@ -1841,9 +2037,9 @@
         let ab;
         try {
           ab = await readSliceAB(item.file, offset, end);
-        } catch (err) {
+        } catch {
           state.sending = false;
-          setBanner('send', 'error', 'Could not read file: ' + item.name + ' (re-select file)');
+          setBanner('send', 'error', 'Could not read file: ' + item.name);
           return;
         }
 
@@ -1859,8 +2055,7 @@
 
         try {
           lane.send(pkt.buffer);
-        } catch (err) {
-          // If buffer transiently full, wait and retry before reconnecting
+        } catch {
           if (lane.readyState === 'open') {
             await new Promise((r) => setTimeout(r, 80));
             continue;
@@ -1872,7 +2067,6 @@
 
         offset = end;
         item.sent = offset;
-        state.sendBytesSession += ab.byteLength;
         state.lastActivity = Date.now();
         paintSendProgress(false);
       }
@@ -1887,7 +2081,7 @@
         }
       }
 
-      item.done = true;
+      item.dispatchedDone = true;
       item.sha = canHash ? await worker.finishHash(hashId) : '';
       if (state.ctrl && state.ctrl.readyState === 'open') {
         try { state.ctrl.send(JSON.stringify({ t: 'file_done', idx, sha: item.sha })); } catch {}
@@ -1896,8 +2090,6 @@
     }
 
     state.sending = false;
-    setBanner('send', 'connected', 'All files sent ✓');
-    BackgroundShield.updateMedia('All files sent');
     paintSendProgress(true);
   }
 
@@ -1907,23 +2099,36 @@
     state.lastUiPaint = now;
 
     const total = state.sendFiles.reduce((a, f) => a + f.size, 0);
-    const done = state.sendFiles.reduce((a, f) => a + f.sent, 0);
-    const elapsed = Math.max(0.2, (now - state.sendStartTs) / 1000);
-    const bps = state.sendBytesSession / elapsed;
-    const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 100;
+    // Use Receiver-confirmed `acked` bytes for synced progress!
+    const ackedTotal = state.sendFiles.reduce((a, f) => a + f.acked, 0);
+    const deltaAck = Math.max(0, ackedTotal - state.sendAckBaseline);
+    const elapsed = Math.max(0.25, (now - (state.sendStartTs || now)) / 1000);
+    const bps = deltaAck / elapsed;
+    const allDone = state.sendFiles.length > 0 && state.sendFiles.every((f) => f.confirmedSent);
+    const pct = total ? (allDone ? 100 : Math.min(99, Math.round((ackedTotal / total) * 100))) : (allDone ? 100 : 0);
 
     $('sendSpeed').textContent = (bps / 1048576).toFixed(1) + ' MB/s';
-    $('sendEta').textContent = done >= total ? 'Done' : fmtEta((total - done) / Math.max(1, bps));
+    $('sendEta').textContent = allDone ? 'Sent ✓' : fmtEta((total - ackedTotal) / Math.max(1, bps));
     $('sendPct').textContent = pct + '%';
-    BackgroundShield.updateMedia(`Sending ${pct}% • ${(bps / 1048576).toFixed(1)} MB/s`);
+    if (!allDone && ackedTotal > 0) {
+      BackgroundShield.updateMedia(`Sending ${pct}% • ${(bps / 1048576).toFixed(1)} MB/s`);
+    }
 
     state.sendFiles.forEach((f, idx) => {
+      const card = document.getElementById('scard_' + idx);
       const bar = document.getElementById('sbar_' + idx);
       const st = document.getElementById('sst_' + idx);
-      if (bar) bar.style.width = (f.size ? Math.min(100, (f.sent / f.size) * 100) : 100) + '%';
+      const fPct = f.confirmedSent ? 100 : (f.size ? Math.min(99, (f.acked / f.size) * 100) : 0);
+      if (bar) bar.style.width = fPct + '%';
+      if (card) card.classList.toggle('done', f.confirmedSent);
       if (st) {
-        if (f.done) st.innerHTML = `<span class="badge-ok">${f.sha ? 'SHA-256 Verified ✓' : 'Sent ✓'}</span>`;
-        else if (f.sent > 0) st.textContent = fmtBytes(f.sent) + ' / ' + fmtBytes(f.size);
+        if (f.confirmedSent) {
+          st.innerHTML = `<span class="badge-sent">Sent ✓</span>`;
+        } else if (f.dispatchedDone) {
+          st.innerHTML = `<span class="badge-sync">Finalizing on receiver… ${Math.round(fPct)}%</span>`;
+        } else if (f.acked > 0 || f.sent > 0) {
+          st.textContent = `${fmtBytes(f.acked)} / ${fmtBytes(f.size)} (${Math.round(fPct)}%)`;
+        }
       }
     });
   }
@@ -1933,14 +2138,22 @@
     BackgroundShield.arm('Preparing files…');
     for (const file of Array.from(fileList)) {
       const dims = await inspectImageDims(file);
+      let thumbUrl = '';
+      if (isImageFile(file.name, file.type)) {
+        try { thumbUrl = URL.createObjectURL(file); } catch {}
+      }
       state.sendFiles.push({
         file,
         name: file.webkitRelativePath || file.name,
         size: file.size,
-        type: file.type || 'application/octet-stream',
+        type: guessMime(file.name, file.type),
         dims,
+        thumbUrl,
         sent: 0,
-        done: false,
+        acked: 0,
+        dispatchedDone: false,
+        confirmedSent: false,
+        verified: false,
         sha: ''
       });
     }
@@ -1955,20 +2168,25 @@
     list.innerHTML = '';
     state.sendFiles.forEach((f, idx) => {
       const row = document.createElement('div');
-      row.className = 'file-item';
+      row.className = 'file-item' + (f.confirmedSent ? ' done' : '');
+      row.id = 'scard_' + idx;
+      const pct = f.confirmedSent ? 100 : (f.size ? Math.min(99, (f.acked / f.size) * 100) : 0);
       row.innerHTML = `
         <div class="file-top">
-          <div>
-            <div class="file-name">${escapeHtml(f.name)}</div>
-            <div class="file-meta">
-              <span>${fmtBytes(f.size)}</span>
-              ${f.dims ? `<span class="badge-gold">${f.dims}</span>` : ''}
-              <span id="sst_${idx}">${f.done ? '<span class="badge-ok">Sent ✓</span>' : 'Queued'}</span>
+          <div class="file-lead">
+            ${f.thumbUrl ? `<img class="thumb" src="${f.thumbUrl}" alt="">` : ''}
+            <div class="file-info">
+              <div class="file-name">${escapeHtml(f.name)}</div>
+              <div class="file-meta">
+                <span>${fmtBytes(f.size)}</span>
+                ${f.dims ? `<span class="badge-dim">${f.dims}</span>` : ''}
+                <span id="sst_${idx}">${f.confirmedSent ? '<span class="badge-sent">Sent ✓</span>' : 'Queued'}</span>
+              </div>
             </div>
           </div>
-          ${!f.sent ? `<button class="rm-btn" data-idx="${idx}" title="Remove">×</button>` : ''}
+          ${!f.sent && !f.confirmedSent ? `<button class="rm-btn" data-idx="${idx}" title="Remove">×</button>` : ''}
         </div>
-        <div class="prog-track"><div class="prog-fill" id="sbar_${idx}" style="width:${f.size ? (f.sent / f.size) * 100 : (f.done ? 100 : 0)}%"></div></div>
+        <div class="prog-track"><div class="prog-fill" id="sbar_${idx}" style="width:${pct}%"></div></div>
       `;
       list.appendChild(row);
     });
@@ -1981,12 +2199,13 @@
   }
 
   /* =====================================================================
-     RECEIVE FLOW
+     RECEIVE FLOW (AUTO-SAVE DIRECTLY TO GALLERY/STORAGE, ZERO DOWNLOAD BUTTON)
      ===================================================================== */
   function initRecvView() {
     const boxes = Array.from($('pinInputs').querySelectorAll('.pin-box'));
     boxes.forEach((b) => (b.value = ''));
     setBanner('recv', '', '');
+    updatePeerDeviceCard('recv', '', '');
     if (!window.showDirectoryPicker) $('chooseFolderBtn').style.display = 'none';
   }
 
@@ -2005,23 +2224,17 @@
     BackgroundShield.arm('Connecting…');
     setBanner('recv', 'reconnecting', 'Connecting to PIN ' + pin + '…');
 
-    state.hub = new SignalHub(pin, state.peerId, handleRecvSignal, (ok) => {
-      setStatus(ok ? 'online' : 'offline', ok ? 'Online' : 'Offline');
-    });
+    state.hub = new SignalHub(pin, state.peerId, handleRecvSignal, () => {});
 
     const sayHello = () => {
       if (state.connected || state.role !== 'recv' || !state.hub) return;
-      // Do not spam hello while an offer handshake is actively connecting
       if (state.offerTs && Date.now() - state.offerTs < 9000) return;
-      state.hub.send({ t: 'hello', sid: state.activeSid });
+      state.hub.send({ t: 'hello', sid: state.activeSid, dev: myDeviceLabel });
     };
     sayHello();
     state._helloTimer = setInterval(() => {
-      if (state.connected || state.role !== 'recv') {
-        clearInterval(state._helloTimer);
-      } else {
-        sayHello();
-      }
+      if (state.connected || state.role !== 'recv') clearInterval(state._helloTimer);
+      else sayHello();
     }, 3500);
   }
 
@@ -2034,6 +2247,10 @@
       if (msg.oid && msg.oid === state.answeredOid) return;
       state.answeredOid = msg.oid || genId(4);
       state.offerTs = Date.now();
+      if (msg.dev) {
+        state.peerDeviceName = msg.dev;
+        updatePeerDeviceCard('recv', msg.dev, 'Pairing…');
+      }
       await acceptOffer(msg.sdp, false, state.activeSid);
     } else if (msg.t === 'ice' && state.pc && msg.c) {
       if (state.pc.remoteDescription) {
@@ -2084,6 +2301,8 @@
     $('recvStats').classList.add('show');
     if (!state.recvStartTs) { state.recvStartTs = Date.now(); state.recvBytesSession = 0; }
     BackgroundShield.arm('Receiving files…');
+    updatePeerDeviceCard('recv', state.peerDeviceName || 'Sender Device', 'Receiving…');
+    setBanner('recv', 'connected', 'Receiving from ' + (state.peerDeviceName || 'Sender') + '…');
 
     for (const meta of files) {
       if (!state.recvFiles.has(meta.idx)) {
@@ -2102,8 +2321,10 @@
           writeChain: Promise.resolve(),
           expectedSha: '',
           computedSha: '',
-          blobUrl: '',
-          fileObj: null
+          verified: false,
+          savedWhere: '',
+          thumbUrl: '',
+          lastAckSent: 0
         };
         if (state.dirHandle) {
           try {
@@ -2126,6 +2347,16 @@
     const progress = {};
     state.recvFiles.forEach((f, idx) => { progress[idx] = f.nextExpected; });
     try { state.ctrl.send(JSON.stringify({ t: 'sync', progress })); } catch {}
+  }
+
+  function sendProgressAck(entry, force = false) {
+    if (!state.ctrl || state.ctrl.readyState !== 'open') return;
+    const now = Date.now();
+    if (!force && now - entry.lastAckSent < 180) return;
+    entry.lastAckSent = now;
+    try {
+      state.ctrl.send(JSON.stringify({ t: 'ack', idx: entry.idx, received: entry.nextExpected }));
+    } catch {}
   }
 
   function onBinaryChunk(ab) {
@@ -2169,6 +2400,7 @@
         if (chunk.byteLength === 0) break;
       }
 
+      sendProgressAck(entry, false);
       paintRecvProgress(false);
 
       if (entry.nextExpected >= entry.size && !entry.done && !entry.finalizing) {
@@ -2183,25 +2415,50 @@
   }
 
   async function finalizeRecvFile(entry) {
-    entry.done = true;
     entry.computedSha = entry.hashable ? await worker.finishHash(entry.hashId) : '';
+    const baseName = entry.name.split('/').pop();
+    const mime = guessMime(baseName, entry.type);
+    const media = isMediaFile(baseName, mime);
+
     if (entry.writable) {
       try { await entry.writable.close(); } catch {}
-      entry.savedDirect = true;
+      entry.savedWhere = 'Saved to ' + (state.dirHandle && state.dirHandle.name ? state.dirHandle.name : 'Folder');
     } else {
       const rows = await ResumeDB.getAllByPrefix(entry.idbPrefix);
       rows.sort((a, b) => a[0].localeCompare(b[0]));
       const parts = rows.map((r) => r[1]);
-      const isApk = /\.apk$/i.test(entry.name);
-      const mime = isApk ? 'application/octet-stream' : (entry.type || 'application/octet-stream');
       const blob = new Blob(parts, { type: mime });
-      entry.blobUrl = URL.createObjectURL(blob);
-      try { entry.fileObj = new File([blob], entry.name.split('/').pop(), { type: mime }); } catch {}
+      if (isImageFile(baseName, mime)) {
+        try { entry.thumbUrl = URL.createObjectURL(blob); } catch {}
+      }
+      // Auto-save directly to device storage (Android MediaStore indexes photos/videos directly in Gallery)
+      await AutoSaveQueue.enqueue(blob, baseName);
+      entry.savedWhere = media ? 'Saved to Gallery / Downloads' : 'Saved to Downloads';
       ResumeDB.clearPrefix(entry.idbPrefix);
     }
+
+    entry.done = true;
     checkVerification(entry);
+
+    // Notify Sender that this file is 100% received & saved
+    sendProgressAck(entry, true);
+    if (state.ctrl && state.ctrl.readyState === 'open') {
+      try {
+        state.ctrl.send(JSON.stringify({ t: 'file_received', idx: entry.idx, verified: entry.verified }));
+      } catch {}
+    }
+
     renderRecvList();
     paintRecvProgress(true);
+
+    let allRecv = true;
+    state.recvFiles.forEach((f) => { if (!f.done) allRecv = false; });
+    if (allRecv && state.recvFiles.size > 0) {
+      const peer = state.peerDeviceName || 'Sender';
+      setBanner('recv', 'connected', 'Received ✓ — Saved directly from ' + peer);
+      updatePeerDeviceCard('recv', peer, 'All Received ✓');
+      BackgroundShield.updateMedia('All files received ✓');
+    }
   }
 
   function onRecvFileHash(idx, sha) {
@@ -2209,7 +2466,12 @@
     if (!entry) return;
     entry.expectedSha = sha || '';
     checkVerification(entry);
-    renderRecvList();
+    if (entry.done) {
+      if (state.ctrl && state.ctrl.readyState === 'open') {
+        try { state.ctrl.send(JSON.stringify({ t: 'file_received', idx, verified: entry.verified })); } catch {}
+      }
+      renderRecvList();
+    }
   }
 
   function checkVerification(entry) {
@@ -2223,22 +2485,29 @@
     if (!force && now - state.lastUiPaint < 120) return;
     state.lastUiPaint = now;
 
-    let total = 0, done = 0;
-    state.recvFiles.forEach((f) => { total += f.size; done += Math.min(f.received, f.size); });
-    const elapsed = Math.max(0.2, (now - state.recvStartTs) / 1000);
+    let total = 0, done = 0, allDone = state.recvFiles.size > 0;
+    state.recvFiles.forEach((f) => {
+      total += f.size;
+      done += Math.min(f.received, f.size);
+      if (!f.done) allDone = false;
+    });
+    const elapsed = Math.max(0.25, (now - (state.recvStartTs || now)) / 1000);
     const bps = state.recvBytesSession / elapsed;
-    const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 100;
+    const pct = total ? (allDone ? 100 : Math.min(99, Math.round((done / total) * 100))) : (allDone ? 100 : 0);
 
     $('recvSpeed').textContent = (bps / 1048576).toFixed(1) + ' MB/s';
-    $('recvEta').textContent = done >= total ? 'Done' : fmtEta((total - done) / Math.max(1, bps));
+    $('recvEta').textContent = allDone ? 'Received ✓' : fmtEta((total - done) / Math.max(1, bps));
     $('recvPct').textContent = pct + '%';
-    BackgroundShield.updateMedia(`Receiving ${pct}% • ${(bps / 1048576).toFixed(1)} MB/s`);
+    if (!allDone && done > 0) {
+      BackgroundShield.updateMedia(`Receiving ${pct}% • ${(bps / 1048576).toFixed(1)} MB/s`);
+    }
 
     state.recvFiles.forEach((f, idx) => {
       const bar = document.getElementById('rbar_' + idx);
       const st = document.getElementById('rst_' + idx);
-      if (bar) bar.style.width = (f.size ? Math.min(100, (f.received / f.size) * 100) : (f.done ? 100 : 0)) + '%';
-      if (st && !f.done) st.textContent = fmtBytes(f.received) + ' / ' + fmtBytes(f.size);
+      const fPct = f.done ? 100 : (f.size ? Math.min(99, (f.received / f.size) * 100) : 0);
+      if (bar) bar.style.width = fPct + '%';
+      if (st && !f.done) st.textContent = `${fmtBytes(f.received)} / ${fmtBytes(f.size)} (${Math.round(fPct)}%)`;
     });
   }
 
@@ -2253,57 +2522,34 @@
       const f = state.recvFiles.get(idx);
       const baseName = f.name.split('/').pop();
       const row = document.createElement('div');
-      row.className = 'file-item';
-      const statusHtml = f.done
-        ? (f.verified ? '<span class="badge-ok">Original Quality • Verified ✓</span>' : '<span class="badge-ok">Complete ✓</span>')
-        : `<span id="rst_${idx}">${fmtBytes(f.received)} / ${fmtBytes(f.size)}</span>`;
+      row.className = 'file-item' + (f.done ? ' done' : '');
+      const fPct = f.done ? 100 : (f.size ? Math.min(99, (f.received / f.size) * 100) : 0);
 
-      let actionsHtml = '';
-      if (f.done) {
-        if (f.savedDirect) {
-          actionsHtml = `<div class="file-meta" style="color:var(--emerald);">Saved directly to folder</div>`;
-        } else if (f.blobUrl) {
-          actionsHtml = `
-            <div class="file-actions">
-              <a class="btn-emerald" href="${f.blobUrl}" download="${escapeAttr(baseName)}">Download</a>
-              <button class="btn-secondary share-recv-btn" data-idx="${idx}" type="button" style="padding:8px 13px;font-size:12.5px;">Share / Open</button>
-            </div>`;
-        }
-      }
+      // No Download button — auto-saved directly to Gallery/Downloads
+      const statusHtml = f.done
+        ? `<span class="badge-recv">Received ✓</span><span class="badge-dim">${escapeHtml(f.savedWhere || 'Saved to Device')}</span>`
+        : `<span id="rst_${idx}">${fmtBytes(f.received)} / ${fmtBytes(f.size)} (${Math.round(fPct)}%)</span>`;
 
       row.innerHTML = `
         <div class="file-top">
-          <div>
-            <div class="file-name">${escapeHtml(baseName)}</div>
-            <div class="file-meta">
-              <span>${fmtBytes(f.size)}</span>
-              ${f.dims ? `<span class="badge-gold">${f.dims}</span>` : ''}
-              ${statusHtml}
+          <div class="file-lead">
+            ${f.thumbUrl ? `<img class="thumb" src="${f.thumbUrl}" alt="">` : ''}
+            <div class="file-info">
+              <div class="file-name">${escapeHtml(baseName)}</div>
+              <div class="file-meta">
+                <span>${fmtBytes(f.size)}</span>
+                ${f.dims ? `<span class="badge-dim">${f.dims}</span>` : ''}
+                ${statusHtml}
+              </div>
             </div>
           </div>
         </div>
-        <div class="prog-track"><div class="prog-fill" id="rbar_${idx}" style="width:${f.size ? Math.min(100, (f.received / f.size) * 100) : (f.done ? 100 : 0)}%"></div></div>
-        ${actionsHtml}
+        <div class="prog-track"><div class="prog-fill" id="rbar_${idx}" style="width:${fPct}%"></div></div>
       `;
       list.appendChild(row);
     });
-
-    list.querySelectorAll('.share-recv-btn').forEach((btn) => {
-      btn.onclick = async () => {
-        const f = state.recvFiles.get(Number(btn.dataset.idx));
-        if (!f || !f.fileObj) return;
-        try {
-          if (navigator.canShare && navigator.canShare({ files: [f.fileObj] })) {
-            await navigator.share({ files: [f.fileObj], title: f.fileObj.name });
-            return;
-          }
-        } catch (e) { if (e && e.name === 'AbortError') return; }
-        toast('Use Download button to save file');
-      };
-    });
   }
 
-  /* Flush any pending IDB writes on disconnect so resume never loses buffered chunks */
   function flushAllRecvIdb() {
     state.recvFiles.forEach((f) => {
       if (!f.writable && f.idbQueue && f.idbQueue.length) {
@@ -2323,10 +2569,10 @@
     cleanupPeer();
 
     let pausedBytes = 0;
-    if (state.role === 'send') state.sendFiles.forEach((f) => (pausedBytes += f.sent));
+    if (state.role === 'send') state.sendFiles.forEach((f) => (pausedBytes += f.acked));
     else state.recvFiles.forEach((f) => (pausedBytes += f.received));
 
-    setStatus('offline', 'Reconnecting');
+    updatePeerDeviceCard(state.role, state.peerDeviceName || 'Peer Device', 'Reconnecting…');
     setBanner(state.role, 'reconnecting', `Reconnecting… (Paused at ${fmtBytes(pausedBytes)})`, true);
 
     setTimeout(() => {
@@ -2336,7 +2582,7 @@
         state.activeSid = genId(8);
         state.answeredOid = '';
         state.offerTs = 0;
-        state.hub.send({ t: 'hello', sid: state.activeSid });
+        state.hub.send({ t: 'hello', sid: state.activeSid, dev: myDeviceLabel });
       }
     }, 2000);
   }
@@ -2347,12 +2593,11 @@
     const div = document.createElement('div');
     div.className = 'note-bubble';
     div.innerHTML = `<span>${escapeHtml(text)}</span><button class="btn-ghost" type="button" style="padding:5px 9px;font-size:11.5px;">Copy</button>`;
-    div.querySelector('button').onclick = async () => {
-      if (await copyText(text)) toast('Copied');
-    };
+    div.querySelector('button').onclick = async () => { if (await copyText(text)) toast('Copied'); };
     box.prepend(div);
   }
 
+  /* QR Scanner */
   function parseScannedPin(raw) {
     const m = String(raw || '').match(/(\d{4})/);
     return m ? m[1] : null;
@@ -2360,7 +2605,7 @@
 
   async function startScanner() {
     if (!('BarcodeDetector' in window)) {
-      toast('Use PIN or "From Image" on this browser');
+      toast('Enter 4-digit PIN or choose QR image');
       return;
     }
     try {
@@ -2377,18 +2622,13 @@
           const codes = await detector.detect(vid);
           if (codes && codes.length) {
             const pin = parseScannedPin(codes[0].rawValue);
-            if (pin) {
-              fillPinAndConnect(pin);
-              return;
-            }
+            if (pin) { fillPinAndConnect(pin); return; }
           }
         } catch {}
         state.scanRaf = requestAnimationFrame(loop);
       };
       loop();
-    } catch {
-      toast('Camera permission unavailable');
-    }
+    } catch { toast('Camera permission unavailable'); }
   }
 
   function stopScanner() {
@@ -2409,8 +2649,8 @@
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
-  function escapeAttr(s) { return escapeHtml(s); }
 
+  /* Event Wiring */
   $('brandHomeBtn').onclick = () => showView('home');
   $('goSendBtn').onclick = () => showView('send');
   $('goRecvBtn').onclick = () => showView('recv');
@@ -2468,7 +2708,7 @@
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    if (!('BarcodeDetector' in window)) { toast('Enter the 4-digit PIN instead'); return; }
+    if (!('BarcodeDetector' in window)) { toast('Enter 4-digit PIN instead'); return; }
     try {
       const bmp = await createImageBitmap(f);
       const codes = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp);
@@ -2513,6 +2753,7 @@
     } catch { toast('Invalid offer code'); }
   };
 
+  /* Share App Modal */
   const modal = $('shareModal');
   $('shareAppBtn').onclick = () => {
     const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
@@ -2619,7 +2860,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "90337fb5bd";
+  const DD_LOCAL_VER = "7f1b895458";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
