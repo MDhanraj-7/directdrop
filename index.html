@@ -4015,6 +4015,69 @@
   });
 })();
 </script>
+
+<script id="dd-swipe-back-fix">
+(() => {
+  if (window.__ddBackFix) return;
+  window.__ddBackFix = true;
+
+  let inSubView = false;
+  let handlingPop = false;
+
+  function getVisibleBackBtn() {
+    const btns = document.querySelectorAll('button, a, [role="button"]');
+    for (const b of btns) {
+      const txt = (b.textContent || '').trim();
+      const st = window.getComputedStyle(b);
+      if (
+        st.display !== 'none' &&
+        st.visibility !== 'hidden' &&
+        st.opacity !== '0' &&
+        b.offsetParent !== null &&
+        (/\bback\b/i.test(txt) || txt.includes('←'))
+      ) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function syncBackState() {
+    if (handlingPop) return;
+    const backBtn = getVisibleBackBtn();
+    if (backBtn && !inSubView) {
+      inSubView = true;
+      history.pushState({ ddSubView: true }, '');
+    } else if (!backBtn && inSubView) {
+      inSubView = false;
+      if (history.state && history.state.ddSubView) {
+        handlingPop = true;
+        history.back();
+        setTimeout(() => { handlingPop = false; }, 120);
+      }
+    }
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(syncBackState, 60);
+    setTimeout(syncBackState, 220);
+  }, true);
+
+  window.addEventListener('popstate', () => {
+    if (handlingPop) return;
+    const backBtn = getVisibleBackBtn();
+    if (backBtn) {
+      inSubView = false;
+      handlingPop = true;
+      backBtn.click();
+      setTimeout(() => { handlingPop = false; }, 120);
+    } else {
+      inSubView = false;
+    }
+  });
+})();
+</script>
+
 </body>
 </html><script>(function(){
   var st = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
