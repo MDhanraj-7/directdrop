@@ -588,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7985edcb03">
-<link rel="apple-touch-icon" href="./icon-192.png?v=7985edcb03">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=206cdcf61f">
+<link rel="apple-touch-icon" href="./icon-192.png?v=206cdcf61f">
 </head>
 <body>
 <div class="app">
@@ -3267,6 +3267,84 @@ body{padding-bottom:48px !important;}
     };
   }
 })();</script>
+<style id="ddQrActionsCSS">
+#ddQrBtns{display:flex;gap:8px;justify-content:center;margin:12px auto 4px;max-width:260px}
+.dd-qbtn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(230,184,92,.35);background:rgba(230,184,92,.12);color:#e6b85c;font-size:12px;font-weight:700;cursor:pointer}
+.dd-qbtn:active{transform:scale(.97)}
+</style>
+<script id="ddQrActionsJS">(function(){
+  function getQrDataUrl() {
+    var c = document.querySelector('canvas');
+    if (c && c.width > 60) {
+      var pad = 24, out = document.createElement('canvas');
+      out.width = c.width + pad * 2; out.height = c.height + pad * 2;
+      var ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(c, pad, pad);
+      return out.toDataURL('image/png');
+    }
+    var img = Array.from(document.querySelectorAll('img')).find(function(i){
+      return i.naturalWidth > 60 && (i.src.indexOf('data:image') === 0 || /qr/i.test(i.id + i.className + i.alt));
+    });
+    if (img) {
+      var pad2 = 24, out2 = document.createElement('canvas');
+      out2.width = img.naturalWidth + pad2 * 2; out2.height = img.naturalHeight + pad2 * 2;
+      var ctx2 = out2.getContext('2d');
+      ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, out2.width, out2.height);
+      ctx2.drawImage(img, pad2, pad2);
+      return out2.toDataURL('image/png');
+    }
+    return null;
+  }
+
+  function mountQrButtons() {
+    if (document.getElementById('ddQrBtns')) return;
+    var qrEl = document.querySelector('canvas') || Array.from(document.querySelectorAll('img')).find(function(i){
+      return i.naturalWidth > 60 && (i.src.indexOf('data:image') === 0 || /qr/i.test(i.id + i.className + i.alt));
+    });
+    if (!qrEl || !qrEl.parentElement) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'ddQrBtns';
+    wrap.innerHTML = '<button type="button" class="dd-qbtn" id="ddQrDl">⬇ Download QR</button>'
+                   + '<button type="button" class="dd-qbtn" id="ddQrSh">↗ Share QR</button>';
+    qrEl.parentElement.insertAdjacentElement('afterend', wrap);
+
+    document.getElementById('ddQrDl').onclick = function(){
+      var dataUrl = getQrDataUrl();
+      if (!dataUrl) return;
+      var fname = 'DirectDrop-QR-' + Date.now().toString().slice(-4) + '.png';
+      if (window.AndroidBridge && window.AndroidBridge.saveQr) {
+        window.AndroidBridge.saveQr(fname, dataUrl.split(',')[1]);
+      } else {
+        var a = document.createElement('a');
+        a.href = dataUrl; a.download = fname; a.click();
+      }
+    };
+
+    document.getElementById('ddQrSh').onclick = async function(){
+      var dataUrl = getQrDataUrl();
+      if (!dataUrl) return;
+      var fname = 'DirectDrop-QR.png';
+      if (window.AndroidBridge && window.AndroidBridge.shareQr) {
+        window.AndroidBridge.shareQr(fname, dataUrl.split(',')[1]);
+        return;
+      }
+      try {
+        var blob = await (await fetch(dataUrl)).blob();
+        var file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'DirectDrop QR', files: [file] });
+          return;
+        }
+      } catch(e){}
+      var a = document.createElement('a');
+      a.href = dataUrl; a.download = fname; a.click();
+    };
+  }
+
+  new MutationObserver(mountQrButtons).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', function(){ setTimeout(mountQrButtons, 400); });
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3322,7 +3400,7 @@ body{padding-bottom:48px !important;}
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "7985edcb03";
+  const DD_LOCAL_VER = "206cdcf61f";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
