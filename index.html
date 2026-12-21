@@ -588,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=fef64064a5">
-<link rel="apple-touch-icon" href="./icon-192.png?v=fef64064a5">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=55b32abdcf">
+<link rel="apple-touch-icon" href="./icon-192.png?v=55b32abdcf">
 </head>
 <body>
 <div class="app">
@@ -3357,7 +3357,7 @@ html,body{
   min-height:100% !important;
   max-height:none !important;
   overflow-x:hidden !important;
-  overflow-y:scroll !important;
+  overflow-y:visible !important;
   touch-action:pan-y !important;
   -webkit-overflow-scrolling:touch !important;
 }
@@ -3491,25 +3491,48 @@ body{padding-bottom:150px !important;}
   document.addEventListener('click', function(){ setTimeout(tick, 150); }, true);
   setInterval(tick, 800);
 })();</script>
-<style id="ddHardScroll">
-html, body {
+<style id="ddGestureScrollFix">
+html {
   height: auto !important;
   min-height: 100% !important;
-  max-height: none !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  overscroll-behavior-y: auto !important;
-  touch-action: pan-y !important;
   -webkit-overflow-scrolling: touch !important;
 }
-body { padding-bottom: 180px !important; }
+body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+  touch-action: pan-y !important;
+  padding-bottom: 160px !important;
+}
 main, section, #app, .app, .container, .wrapper, .screen, .view, .page {
   height: auto !important;
   max-height: none !important;
-  overflow-y: visible !important;
+  overflow: visible !important;
   touch-action: pan-y !important;
 }
 </style>
+<script id="ddGestureScrollFixJS">(function(){
+  // Stop any touchmove listener from blocking vertical finger scroll
+  var origPD = Event.prototype.preventDefault;
+  var startY = 0, startX = 0;
+  window.addEventListener('touchstart', function(e){
+    if (e.touches && e.touches[0]) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }
+  }, { passive: true, capture: true });
+
+  Event.prototype.preventDefault = function(){
+    if (this.type === 'touchmove' && this.touches && this.touches[0]) {
+      var dx = Math.abs(this.touches[0].clientX - startX);
+      var dy = Math.abs(this.touches[0].clientY - startY);
+      if (dy >= dx) return; // Allow vertical finger swipe scroll
+    }
+    return origPD.apply(this, arguments);
+  };
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3565,7 +3588,7 @@ main, section, #app, .app, .container, .wrapper, .screen, .view, .page {
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "fef64064a5";
+  const DD_LOCAL_VER = "55b32abdcf";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
