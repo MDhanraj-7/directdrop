@@ -483,6 +483,103 @@
   .device-subfoot { display: none !important; }
   .home-foot { padding-top: 12px !important; }
 </style>
+<style id="ddBannerCss">
+  @keyframes ddPulseGold {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+  .dd-upd-banner {
+    position: fixed !important;
+    top: auto !important;
+    bottom: max(18px, env(safe-area-inset-bottom, 0px)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: max-content !important;
+    max-width: calc(100vw - 24px) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 9px 10px 9px 14px !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
+    background: rgba(18, 23, 34, 0.96) !important;
+    border: 1px solid rgba(229, 192, 123, 0.42) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    color: #F4F5F7 !important;
+    z-index: 99999 !important;
+    box-sizing: border-box !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  }
+  .dd-upd-banner[data-dd-hidden="1"] { display: none !important; }
+  .dd-upd-banner .dd-upd-dot {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #E5C07B !important;
+    box-shadow: 0 0 8px #E5C07B !important;
+    flex-shrink: 0 !important;
+    animation: ddPulseGold 1.8s ease-in-out infinite !important;
+  }
+  .dd-upd-banner .dd-upd-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .dd-upd-banner .dd-upd-text {
+    white-space: nowrap !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.01em !important;
+    color: #F4F5F7 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    position: static !important;
+  }
+  .dd-upd-banner .dd-upd-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    background: linear-gradient(135deg, #E5C07B, #C99E52) !important;
+    color: #0B0E14 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    padding: 7px 13px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+  }
+  .dd-upd-banner .dd-upd-btn:active { transform: scale(0.96); }
+  .dd-upd-banner .dd-upd-close {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
+    color: #94A0B8 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    padding: 4px 6px !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+  }
+  .dd-upd-banner .dd-upd-close:hover { color: #F4F5F7 !important; }
+</style>
 
 <!-- DD_GH_PWA_V2 -->
 <meta name="theme-color" content="#0b0d12">
@@ -490,8 +587,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=e962398c15">
-<link rel="apple-touch-icon" href="./icon-192.png?v=e962398c15">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=51c0f3cb1a">
+<link rel="apple-touch-icon" href="./icon-192.png?v=51c0f3cb1a">
 </head>
 <body>
 <div class="app">
@@ -2919,7 +3016,7 @@
     while (el && el !== document.body && el !== document.documentElement) {
       if (el.id === 'viewHome' || el.id === 'viewSend' || el.id === 'viewRecv' || el.classList.contains('app')) break;
       var txt = el.textContent || '';
-      if (txt.length < 180 && /naya\s*update|update\s*ready/i.test(txt)) {
+      if (txt.length < 180 && /naya\s*update|new\s*update|update\s*(ready|available)/i.test(txt)) {
         best = el;
         var pos = '';
         try { pos = window.getComputedStyle(el).position; } catch(e){}
@@ -2930,67 +3027,51 @@
     return best;
   }
 
-  function applyCleanStyle(box){
+  function applyCleanBanner(box){
     if (!box) return;
+    if (box.dataset.ddHidden === '1') return;
     if (box.style && box.style.display === 'none') return;
     var cs = '';
     try { cs = window.getComputedStyle(box).display; } catch(e){}
     if (cs === 'none') return;
 
-    var s = box.style;
-    s.setProperty('position', 'fixed', 'important');
-    s.setProperty('top', 'auto', 'important');
-    s.setProperty('bottom', 'max(18px, env(safe-area-inset-bottom, 0px))', 'important');
-    s.setProperty('left', '50%', 'important');
-    s.setProperty('right', 'auto', 'important');
-    s.setProperty('transform', 'translateX(-50%)', 'important');
-    s.setProperty('width', 'max-content', 'important');
-    s.setProperty('max-width', 'calc(100vw - 24px)', 'important');
-    s.setProperty('display', 'flex');
-    s.setProperty('flex-direction', 'row', 'important');
-    s.setProperty('flex-wrap', 'nowrap', 'important');
-    s.setProperty('align-items', 'center', 'important');
-    s.setProperty('justify-content', 'center', 'important');
-    s.setProperty('gap', '8px', 'important');
-    s.setProperty('padding', '8px 10px 8px 14px', 'important');
-    s.setProperty('border-radius', '14px', 'important');
-    s.setProperty('background', '#141A26', 'important');
-    s.setProperty('border', '1px solid rgba(229, 192, 123, 0.42)', 'important');
-    s.setProperty('box-shadow', '0 14px 36px rgba(0, 0, 0, 0.72)', 'important');
-    s.setProperty('color', '#F4F5F7', 'important');
-    s.setProperty('z-index', '99999', 'important');
-    s.setProperty('box-sizing', 'border-box', 'important');
-    s.setProperty('margin', '0', 'important');
+    box.classList.add('dd-upd-banner');
+
+    if (!box.querySelector('.dd-upd-dot')) {
+      var dot = document.createElement('span');
+      dot.className = 'dd-upd-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      box.insertBefore(dot, box.firstChild);
+    }
+
+    var children = Array.prototype.slice.call(box.childNodes);
+    for (var n = 0; n < children.length; n++) {
+      var node = children[n];
+      if (node.nodeType === 3) {
+        var nt = (node.nodeValue || '').trim();
+        if (nt && /naya\s*update|update\s*ready|new\s*update|update\s*available/i.test(nt)) {
+          var sp = document.createElement('span');
+          sp.className = 'dd-upd-text';
+          sp.textContent = 'New update available';
+          box.replaceChild(sp, node);
+        }
+      }
+    }
 
     var wraps = box.querySelectorAll('div');
     for (var w = 0; w < wraps.length; w++) {
-      if (wraps[w].querySelector('button, a')) {
-        wraps[w].style.setProperty('display', 'flex', 'important');
-        wraps[w].style.setProperty('flex-direction', 'row', 'important');
-        wraps[w].style.setProperty('flex-wrap', 'nowrap', 'important');
-        wraps[w].style.setProperty('align-items', 'center', 'important');
-        wraps[w].style.setProperty('gap', '8px', 'important');
-        wraps[w].style.setProperty('margin', '0', 'important');
-        wraps[w].style.setProperty('padding', '0', 'important');
-      }
+      if (wraps[w].querySelector('button, a')) wraps[w].classList.add('dd-upd-wrap');
     }
 
     var kids = box.querySelectorAll('span, div, p, strong, b');
     for (var i = 0; i < kids.length; i++) {
       var k = kids[i];
+      if (k.classList.contains('dd-upd-dot')) continue;
       if (k.querySelector('button, a')) continue;
-      if (/update/i.test(k.textContent || '')) {
-        k.style.setProperty('white-space', 'nowrap', 'important');
-        k.style.setProperty('font-size', '12px', 'important');
-        k.style.setProperty('font-weight', '600', 'important');
-        k.style.setProperty('line-height', '1.2', 'important');
-        k.style.setProperty('color', '#F4F5F7', 'important');
-        k.style.setProperty('flex', '0 1 auto', 'important');
-        k.style.setProperty('overflow', 'hidden', 'important');
-        k.style.setProperty('text-overflow', 'ellipsis', 'important');
-        k.style.setProperty('margin', '0', 'important');
-        k.style.setProperty('padding', '0', 'important');
-        k.style.setProperty('position', 'static', 'important');
+      var kt = (k.textContent || '').trim();
+      if (kt && /naya\s*update|update\s*ready|new\s*update|update\s*available/i.test(kt)) {
+        k.textContent = 'New update available';
+        k.classList.add('dd-upd-text');
       }
     }
 
@@ -2998,29 +3079,15 @@
     for (var j = 0; j < btns.length; j++) {
       var b = btns[j];
       var bt = (b.textContent || '').trim();
-      b.style.setProperty('white-space', 'nowrap', 'important');
-      b.style.setProperty('flex-shrink', '0', 'important');
-      b.style.setProperty('margin', '0', 'important');
-      b.style.setProperty('cursor', 'pointer', 'important');
-      if (/update\s*now/i.test(bt)) {
-        b.style.setProperty('background', 'linear-gradient(135deg, #E5C07B, #C99E52)', 'important');
-        b.style.setProperty('color', '#0B0E14', 'important');
-        b.style.setProperty('border', '0', 'important');
-        b.style.setProperty('border-radius', '9px', 'important');
-        b.style.setProperty('padding', '7px 12px', 'important');
-        b.style.setProperty('font-size', '12px', 'important');
-        b.style.setProperty('font-weight', '700', 'important');
-        b.style.setProperty('line-height', '1.1', 'important');
+      if (/^update(\s*now)?$/i.test(bt)) {
+        b.textContent = 'Update';
+        b.classList.add('dd-upd-btn');
       } else if (bt === '\u00d7' || bt === 'x' || bt === 'X' || /close|dismiss/i.test(b.getAttribute('aria-label') || '')) {
-        b.style.setProperty('background', 'transparent', 'important');
-        b.style.setProperty('color', '#94A0B8', 'important');
-        b.style.setProperty('border', '0', 'important');
-        b.style.setProperty('padding', '4px 6px', 'important');
-        b.style.setProperty('font-size', '16px', 'important');
-        b.style.setProperty('line-height', '1', 'important');
+        b.classList.add('dd-upd-close');
         if (!b.dataset.ddCloseBound) {
           b.dataset.ddCloseBound = '1';
           b.addEventListener('click', function(){
+            box.dataset.ddHidden = '1';
             box.style.setProperty('display', 'none', 'important');
           });
         }
@@ -3032,9 +3099,10 @@
   function scan(){
     var btns = document.querySelectorAll('button, a');
     for (var i = 0; i < btns.length; i++) {
-      if (/update\s*now/i.test((btns[i].textContent || '').trim())) {
+      var t = (btns[i].textContent || '').trim();
+      if (/^update(\s*now)?$/i.test(t)) {
         var root = getBannerRoot(btns[i]);
-        if (root && root.dataset.ddBannerFixed !== '1') applyCleanStyle(root);
+        if (root && root.dataset.ddBannerFixed !== '1') applyCleanBanner(root);
       }
     }
   }
@@ -3093,7 +3161,7 @@
   .dd-cclose{background:transparent;color:#94a3b8;padding:2px 6px;font-size:15px}
 </style>
 <div id="ddUpdBar">
-  <span>Naya Update Ready hai</span>
+  <span>New update available</span>
   <button id="ddUpdBtn" type="button">Update Now</button>
   <button id="ddUpdClose" type="button" aria-label="Close">×</button>
 </div>
@@ -3107,7 +3175,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "e962398c15";
+  const DD_LOCAL_VER = "51c0f3cb1a";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);

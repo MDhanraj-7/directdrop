@@ -1,4 +1,4 @@
-const CACHE = "directdrop-gh-pwa-e962398c15";
+const CACHE = "directdrop-gh-pwa-51c0f3cb1a";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./heic2any.min.js"];
 
 self.addEventListener("install", e => {
