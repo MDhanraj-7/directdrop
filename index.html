@@ -60,7 +60,7 @@
   .app {
     position: relative; z-index: 1;
     max-width: 520px; margin: 0 auto;
-    min-height: 100dvh; display: flex; flex-direction: column;
+    min-min-height: 100dvh; height: auto; display: flex; flex-direction: column;
     padding: max(12px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
     overscroll-behavior: none;
   }
@@ -588,8 +588,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3b03f5ac5b">
-<link rel="apple-touch-icon" href="./icon-192.png?v=3b03f5ac5b">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=fef64064a5">
+<link rel="apple-touch-icon" href="./icon-192.png?v=fef64064a5">
 </head>
 <body>
 <div class="app">
@@ -3346,48 +3346,115 @@ body {
   document.addEventListener('click', function(){ setTimeout(applyFixes, 120); }, true);
   new MutationObserver(function(){ applyFixes(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();</script>
-<style id="ddQrActionsCSS">
-#ddQrBtns{display:flex;gap:8px;justify-content:center;margin:12px auto 4px;max-width:260px}
-.dd-qbtn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(230,184,92,.35);background:rgba(230,184,92,.12);color:#e6b85c;font-size:12px;font-weight:700;cursor:pointer}
+<style id="ddScrollQrMasterCSS">
+::-webkit-scrollbar{width:6px !important;height:6px !important}
+::-webkit-scrollbar-track{background:#0B0E14 !important}
+::-webkit-scrollbar-thumb{background:rgba(230,184,92,.65) !important;border-radius:6px !important}
+html,body{
+  display:block !important;
+  position:static !important;
+  height:auto !important;
+  min-height:100% !important;
+  max-height:none !important;
+  overflow-x:hidden !important;
+  overflow-y:scroll !important;
+  touch-action:pan-y !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+body{padding-bottom:150px !important;}
+#ddQrBtns{display:flex;gap:8px;justify-content:center;margin:14px auto 8px;max-width:260px;width:100%}
+.dd-qbtn{flex:1;padding:10px 10px;border-radius:10px;border:1px solid rgba(230,184,92,.45);background:rgba(230,184,92,.14);color:#e6b85c;font-size:12px;font-weight:700;cursor:pointer}
 .dd-qbtn:active{transform:scale(.97)}
 </style>
-<script id="ddQrActionsJS">(function(){
-  function findQrEl() {
-    var c = Array.from(document.querySelectorAll('canvas')).find(function(el){
-      return !el.closest('header') && el.width > 80;
+<script id="ddScrollQrMasterJS">(function(){
+  function unlockScroll() {
+    document.querySelectorAll('body *').forEach(function(el){
+      if (el.tagName === 'HEADER' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'SVG' || el.tagName === 'CANVAS') return;
+      var r = el.getBoundingClientRect();
+      if (r.height < 180) return;
+      var cs = window.getComputedStyle(el);
+      if (cs.overflowY === 'hidden' || cs.overflow === 'hidden' || cs.overflowY === 'clip') {
+        el.style.setProperty('overflow-y', 'visible', 'important');
+        el.style.setProperty('overflow', 'visible', 'important');
+      }
+      if (cs.position === 'fixed' && r.height > window.innerHeight * 0.55) {
+        el.style.setProperty('position', 'relative', 'important');
+      }
+      if (r.height >= window.innerHeight * 0.7) {
+        el.style.setProperty('height', 'auto', 'important');
+        el.style.setProperty('max-height', 'none', 'important');
+      }
     });
-    if (c) return c;
-    return Array.from(document.querySelectorAll('img')).find(function(i){
-      if (i.id === 'ddHeaderPngIcon' || i.closest('header')) return false;
-      return i.naturalWidth > 80 && (i.src.indexOf('data:image') === 0 || /qr/i.test(i.id + i.className + i.alt));
-    }) || null;
   }
 
-  function getQrDataUrl() {
-    var el = findQrEl();
-    if (!el) return null;
-    var w = el.tagName === 'CANVAS' ? el.width : el.naturalWidth;
-    var h = el.tagName === 'CANVAS' ? el.height : el.naturalHeight;
-    var pad = 24, out = document.createElement('canvas');
-    out.width = w + pad * 2; out.height = h + pad * 2;
-    var ctx = out.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(el, pad, pad);
-    return out.toDataURL('image/png');
+  function findQrEl() {
+    var list = Array.from(document.querySelectorAll('canvas, svg, img'));
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.id === 'ddHeaderPngIcon' || el.closest('header')) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width >= 110 && r.height >= 110 && Math.abs(r.width - r.height) <= 45) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function qrToPngDataUrl(el) {
+    return new Promise(function(resolve){
+      var r = el.getBoundingClientRect();
+      var size = Math.max(240, Math.round(r.width || 240));
+      var pad = 24;
+      var out = document.createElement('canvas');
+      out.width = size + pad * 2;
+      out.height = size + pad * 2;
+      var ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      if (el.tagName.toLowerCase() === 'svg') {
+        var svgStr = new XMLSerializer().serializeToString(el);
+        if (svgStr.indexOf('xmlns=') === -1) {
+          svgStr = svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        var img = new Image();
+        img.onload = function(){
+          ctx.drawImage(img, pad, pad, size, size);
+          resolve(out.toDataURL('image/png'));
+        };
+        img.onerror = function(){ resolve(null); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      } else {
+        try {
+          ctx.drawImage(el, pad, pad, size, size);
+          resolve(out.toDataURL('image/png'));
+        } catch(e) { resolve(null); }
+      }
+    });
   }
 
   function mountQrButtons() {
-    if (document.getElementById('ddQrBtns')) return;
     var qrEl = findQrEl();
-    if (!qrEl || !qrEl.parentElement) return;
+    if (!qrEl) return;
+    if (document.getElementById('ddQrBtns')) return;
+
+    var anchor = qrEl;
+    if (qrEl.parentElement) {
+      var pr = qrEl.parentElement.getBoundingClientRect();
+      var er = qrEl.getBoundingClientRect();
+      if (pr.height <= er.height + 65 && pr.width <= er.width + 65) {
+        anchor = qrEl.parentElement;
+      }
+    }
+
     var wrap = document.createElement('div');
     wrap.id = 'ddQrBtns';
     wrap.innerHTML = '<button type="button" class="dd-qbtn" id="ddQrDl">⬇ Download QR</button>'
                    + '<button type="button" class="dd-qbtn" id="ddQrSh">↗ Share QR</button>';
-    qrEl.parentElement.insertAdjacentElement('afterend', wrap);
+    anchor.insertAdjacentElement('afterend', wrap);
 
-    document.getElementById('ddQrDl').onclick = function(){
-      var dataUrl = getQrDataUrl();
+    document.getElementById('ddQrDl').onclick = async function(){
+      var dataUrl = await qrToPngDataUrl(qrEl);
       if (!dataUrl) return;
       var fname = 'DirectDrop-QR-' + Date.now().toString().slice(-4) + '.png';
       if (window.AndroidBridge && window.AndroidBridge.saveQr) {
@@ -3399,7 +3466,7 @@ body {
     };
 
     document.getElementById('ddQrSh').onclick = async function(){
-      var dataUrl = getQrDataUrl();
+      var dataUrl = await qrToPngDataUrl(qrEl);
       if (!dataUrl) return;
       var fname = 'DirectDrop-QR.png';
       if (window.AndroidBridge && window.AndroidBridge.shareQr) {
@@ -3419,9 +3486,30 @@ body {
     };
   }
 
-  new MutationObserver(mountQrButtons).observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener('load', function(){ setTimeout(mountQrButtons, 400); });
+  function tick() { unlockScroll(); mountQrButtons(); }
+  window.addEventListener('load', tick);
+  document.addEventListener('click', function(){ setTimeout(tick, 150); }, true);
+  setInterval(tick, 800);
 })();</script>
+<style id="ddHardScroll">
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+body { padding-bottom: 180px !important; }
+main, section, #app, .app, .container, .wrapper, .screen, .view, .page {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  touch-action: pan-y !important;
+}
+</style>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3477,7 +3565,7 @@ body {
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "3b03f5ac5b";
+  const DD_LOCAL_VER = "fef64064a5";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
