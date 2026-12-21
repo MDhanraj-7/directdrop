@@ -490,8 +490,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9631cf8fe8">
-<link rel="apple-touch-icon" href="./icon-192.png?v=9631cf8fe8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=e962398c15">
+<link rel="apple-touch-icon" href="./icon-192.png?v=e962398c15">
 </head>
 <body>
 <div class="app">
@@ -2913,6 +2913,145 @@
   setTimeout(syncPill, 200);
   setTimeout(syncPill, 800);
 })();</script>
+<script id="ddBannerFix">(function(){
+  function getBannerRoot(btn){
+    var el = btn.parentElement, best = null;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.id === 'viewHome' || el.id === 'viewSend' || el.id === 'viewRecv' || el.classList.contains('app')) break;
+      var txt = el.textContent || '';
+      if (txt.length < 180 && /naya\s*update|update\s*ready/i.test(txt)) {
+        best = el;
+        var pos = '';
+        try { pos = window.getComputedStyle(el).position; } catch(e){}
+        if (pos === 'fixed' || pos === 'sticky' || pos === 'absolute') return el;
+      }
+      el = el.parentElement;
+    }
+    return best;
+  }
+
+  function applyCleanStyle(box){
+    if (!box) return;
+    if (box.style && box.style.display === 'none') return;
+    var cs = '';
+    try { cs = window.getComputedStyle(box).display; } catch(e){}
+    if (cs === 'none') return;
+
+    var s = box.style;
+    s.setProperty('position', 'fixed', 'important');
+    s.setProperty('top', 'auto', 'important');
+    s.setProperty('bottom', 'max(18px, env(safe-area-inset-bottom, 0px))', 'important');
+    s.setProperty('left', '50%', 'important');
+    s.setProperty('right', 'auto', 'important');
+    s.setProperty('transform', 'translateX(-50%)', 'important');
+    s.setProperty('width', 'max-content', 'important');
+    s.setProperty('max-width', 'calc(100vw - 24px)', 'important');
+    s.setProperty('display', 'flex');
+    s.setProperty('flex-direction', 'row', 'important');
+    s.setProperty('flex-wrap', 'nowrap', 'important');
+    s.setProperty('align-items', 'center', 'important');
+    s.setProperty('justify-content', 'center', 'important');
+    s.setProperty('gap', '8px', 'important');
+    s.setProperty('padding', '8px 10px 8px 14px', 'important');
+    s.setProperty('border-radius', '14px', 'important');
+    s.setProperty('background', '#141A26', 'important');
+    s.setProperty('border', '1px solid rgba(229, 192, 123, 0.42)', 'important');
+    s.setProperty('box-shadow', '0 14px 36px rgba(0, 0, 0, 0.72)', 'important');
+    s.setProperty('color', '#F4F5F7', 'important');
+    s.setProperty('z-index', '99999', 'important');
+    s.setProperty('box-sizing', 'border-box', 'important');
+    s.setProperty('margin', '0', 'important');
+
+    var wraps = box.querySelectorAll('div');
+    for (var w = 0; w < wraps.length; w++) {
+      if (wraps[w].querySelector('button, a')) {
+        wraps[w].style.setProperty('display', 'flex', 'important');
+        wraps[w].style.setProperty('flex-direction', 'row', 'important');
+        wraps[w].style.setProperty('flex-wrap', 'nowrap', 'important');
+        wraps[w].style.setProperty('align-items', 'center', 'important');
+        wraps[w].style.setProperty('gap', '8px', 'important');
+        wraps[w].style.setProperty('margin', '0', 'important');
+        wraps[w].style.setProperty('padding', '0', 'important');
+      }
+    }
+
+    var kids = box.querySelectorAll('span, div, p, strong, b');
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (k.querySelector('button, a')) continue;
+      if (/update/i.test(k.textContent || '')) {
+        k.style.setProperty('white-space', 'nowrap', 'important');
+        k.style.setProperty('font-size', '12px', 'important');
+        k.style.setProperty('font-weight', '600', 'important');
+        k.style.setProperty('line-height', '1.2', 'important');
+        k.style.setProperty('color', '#F4F5F7', 'important');
+        k.style.setProperty('flex', '0 1 auto', 'important');
+        k.style.setProperty('overflow', 'hidden', 'important');
+        k.style.setProperty('text-overflow', 'ellipsis', 'important');
+        k.style.setProperty('margin', '0', 'important');
+        k.style.setProperty('padding', '0', 'important');
+        k.style.setProperty('position', 'static', 'important');
+      }
+    }
+
+    var btns = box.querySelectorAll('button, a');
+    for (var j = 0; j < btns.length; j++) {
+      var b = btns[j];
+      var bt = (b.textContent || '').trim();
+      b.style.setProperty('white-space', 'nowrap', 'important');
+      b.style.setProperty('flex-shrink', '0', 'important');
+      b.style.setProperty('margin', '0', 'important');
+      b.style.setProperty('cursor', 'pointer', 'important');
+      if (/update\s*now/i.test(bt)) {
+        b.style.setProperty('background', 'linear-gradient(135deg, #E5C07B, #C99E52)', 'important');
+        b.style.setProperty('color', '#0B0E14', 'important');
+        b.style.setProperty('border', '0', 'important');
+        b.style.setProperty('border-radius', '9px', 'important');
+        b.style.setProperty('padding', '7px 12px', 'important');
+        b.style.setProperty('font-size', '12px', 'important');
+        b.style.setProperty('font-weight', '700', 'important');
+        b.style.setProperty('line-height', '1.1', 'important');
+      } else if (bt === '\u00d7' || bt === 'x' || bt === 'X' || /close|dismiss/i.test(b.getAttribute('aria-label') || '')) {
+        b.style.setProperty('background', 'transparent', 'important');
+        b.style.setProperty('color', '#94A0B8', 'important');
+        b.style.setProperty('border', '0', 'important');
+        b.style.setProperty('padding', '4px 6px', 'important');
+        b.style.setProperty('font-size', '16px', 'important');
+        b.style.setProperty('line-height', '1', 'important');
+        if (!b.dataset.ddCloseBound) {
+          b.dataset.ddCloseBound = '1';
+          b.addEventListener('click', function(){
+            box.style.setProperty('display', 'none', 'important');
+          });
+        }
+      }
+    }
+    box.dataset.ddBannerFixed = '1';
+  }
+
+  function scan(){
+    var btns = document.querySelectorAll('button, a');
+    for (var i = 0; i < btns.length; i++) {
+      if (/update\s*now/i.test((btns[i].textContent || '').trim())) {
+        var root = getBannerRoot(btns[i]);
+        if (root && root.dataset.ddBannerFixed !== '1') applyCleanStyle(root);
+      }
+    }
+  }
+
+  function start(){
+    scan();
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(scan).observe(document.body, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']
+      });
+    }
+    setTimeout(scan, 300);
+    setTimeout(scan, 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -2968,7 +3107,7 @@
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "9631cf8fe8";
+  const DD_LOCAL_VER = "e962398c15";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
