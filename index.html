@@ -582,118 +582,24 @@
 </style>
 <style id="ddKillOldShare">#ddShareModal,.dd-share-backdrop,[data-dd-share-modal]{display:none!important;visibility:hidden!important;pointer-events:none!important;}</style>
 <style id="ddSplashCSS">
-#ddSplash {
-  position: fixed;
-  inset: 0;
-  z-index: 999999;
-  background: radial-gradient(circle at 50% 42%, rgba(230,184,92,0.14) 0%, #0B0E14 62%);
-  background-color: #0B0E14;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.42s cubic-bezier(0.22,1,0.36,1), transform 0.42s cubic-bezier(0.22,1,0.36,1);
-  pointer-events: all;
-  user-select: none;
-}
-#ddSplash.dd-out {
-  opacity: 0;
-  transform: scale(1.06);
-  pointer-events: none;
-}
-.dd-sp-ring-wrap {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 24px;
-}
-.dd-sp-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 28px;
-  border: 1.5px solid rgba(230,184,92,0.45);
-  animation: ddPulse 1.5s cubic-bezier(0.2,0.8,0.2,1) infinite;
-}
-.dd-sp-ring:nth-child(2) {
-  animation-delay: 0.45s;
-}
-.dd-sp-logo {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
-  background: linear-gradient(145deg, #1E1B15, #12151E);
-  border: 1px solid rgba(230,184,92,0.5);
-  box-shadow: 0 10px 34px rgba(230,184,92,0.22), inset 0 1px 0 rgba(255,255,255,0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: ddPop 0.55s cubic-bezier(0.22,1,0.36,1) both;
-}
-.dd-sp-up { animation: ddArrowUp 0.9s ease-in-out infinite alternate; }
-.dd-sp-dn { animation: ddArrowDn 0.9s ease-in-out infinite alternate; }
-.dd-sp-title {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 30px;
-  font-weight: 700;
-  color: #FFFFFF;
-  letter-spacing: 0.5px;
-  margin: 0;
-  animation: ddFadeUp 0.55s 0.12s cubic-bezier(0.22,1,0.36,1) both;
-}
-.dd-sp-sub {
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 2.6px;
-  color: rgba(230,184,92,0.85);
-  margin-top: 8px;
-  animation: ddFadeUp 0.55s 0.24s cubic-bezier(0.22,1,0.36,1) both;
-}
-.dd-sp-bar {
-  width: 140px;
-  height: 3px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 99px;
-  overflow: hidden;
-  margin-top: 28px;
-  animation: ddFadeUp 0.45s 0.3s ease both;
-}
-.dd-sp-fill {
-  width: 0%;
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #B88932, #F3CE7A, #E6B85C);
-  animation: ddLoad 1.25s 0.2s cubic-bezier(0.4,0,0.2,1) forwards;
-}
-@keyframes ddPulse {
-  0% { transform: scale(0.86); opacity: 0.75; }
-  100% { transform: scale(1.48); opacity: 0; }
-}
-@keyframes ddPop {
-  0% { transform: scale(0.7); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes ddFadeUp {
-  0% { transform: translateY(12px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
-}
-@keyframes ddArrowUp {
-  0% { transform: translateY(2px); }
-  100% { transform: translateY(-3px); }
-}
-@keyframes ddArrowDn {
-  0% { transform: translateY(-2px); }
-  100% { transform: translateY(3px); }
-}
-@keyframes ddLoad {
-  0% { width: 0%; }
-  65% { width: 78%; }
-  100% { width: 100%; }
-}
+#ddSplash{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 50% 42%,rgba(230,184,92,.14) 0%,#0B0E14 62%);background-color:#0B0E14;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1);pointer-events:all;user-select:none}
+#ddSplash.dd-out{opacity:0;transform:scale(1.06);pointer-events:none}
+.dd-sp-ring-wrap{position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.dd-sp-ring{position:absolute;inset:0;border-radius:28px;border:1.5px solid rgba(230,184,92,.45);animation:ddPulse 1.5s cubic-bezier(.2,.8,.2,1) infinite}
+.dd-sp-ring:nth-child(2){animation-delay:.5s}
+.dd-sp-logo{position:relative;width:78px;height:78px;border-radius:22px;background:linear-gradient(145deg,#1E1B15,#12151E);border:1px solid rgba(230,184,92,.5);box-shadow:0 10px 34px rgba(230,184,92,.22),inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;animation:ddPop .6s cubic-bezier(.22,1,.36,1) both}
+.dd-sp-up{animation:ddArrowUp .9s ease-in-out infinite alternate}
+.dd-sp-dn{animation:ddArrowDn .9s ease-in-out infinite alternate}
+.dd-sp-title{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;color:#fff;letter-spacing:.5px;margin:0;animation:ddFadeUp .6s .15s cubic-bezier(.22,1,.36,1) both}
+.dd-sp-sub{font-family:system-ui,-apple-system,sans-serif;font-size:11px;font-weight:600;letter-spacing:2.6px;color:rgba(230,184,92,.85);margin-top:8px;animation:ddFadeUp .6s .3s cubic-bezier(.22,1,.36,1) both}
+.dd-sp-bar{width:150px;height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:28px;animation:ddFadeUp .5s .35s ease both}
+.dd-sp-fill{width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,#B88932,#F3CE7A,#E6B85C);animation:ddLoad 3.55s .15s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes ddPulse{0%{transform:scale(.86);opacity:.75}100%{transform:scale(1.48);opacity:0}}
+@keyframes ddPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes ddFadeUp{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes ddArrowUp{0%{transform:translateY(2px)}100%{transform:translateY(-3px)}}
+@keyframes ddArrowDn{0%{transform:translateY(-2px)}100%{transform:translateY(3px)}}
+@keyframes ddLoad{0%{width:0%}35%{width:38%}72%{width:76%}100%{width:100%}}
 </style>
 
 <!-- DD_GH_PWA_V2 -->
@@ -702,22 +608,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6b0aec1e84">
-<link rel="apple-touch-icon" href="./icon-192.png?v=6b0aec1e84">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=dbab421491">
+<link rel="apple-touch-icon" href="./icon-192.png?v=dbab421491">
 </head>
 <body>
+<!-- ddSplash:START -->
 <div id="ddSplash" aria-hidden="true">
   <div class="dd-sp-ring-wrap">
     <div class="dd-sp-ring"></div>
     <div class="dd-sp-ring"></div>
     <div class="dd-sp-logo">
       <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
-        <g class="dd-sp-up">
-          <path d="M17 34V14M11 20L17 14L23 20" stroke="#E6B85C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <g class="dd-sp-dn">
-          <path d="M31 14V34M25 28L31 34L37 28" stroke="#F5D78E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
+        <g class="dd-sp-up"><path d="M17 34V14M11 20L17 14L23 20" stroke="#E6B85C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="dd-sp-dn"><path d="M31 14V34M25 28L31 34L37 28" stroke="#F5D78E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
       </svg>
     </div>
   </div>
@@ -726,16 +629,17 @@
   <div class="dd-sp-bar"><div class="dd-sp-fill"></div></div>
 </div>
 <script id="ddSplashJS">(function(){
-  function hideSplash() {
-    var el = document.getElementById('ddSplash');
-    if (!el || el.dataset.done) return;
-    el.dataset.done = '1';
+  function hideSplash(){
+    var el=document.getElementById('ddSplash');
+    if(!el||el.dataset.done)return;
+    el.dataset.done='1';
     el.classList.add('dd-out');
-    setTimeout(function(){ if (el && el.parentNode) el.parentNode.removeChild(el); }, 450);
+    setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);},450);
   }
-  setTimeout(hideSplash, 1550);
-  setTimeout(hideSplash, 2600);
+  setTimeout(hideSplash,4000);
+  setTimeout(hideSplash,4800);
 })();</script>
+<!-- ddSplash:END -->
 <div class="app">
   <header class="topbar">
     <button class="brand" id="brandHomeBtn" type="button" aria-label="directdrop home">
@@ -3732,7 +3636,7 @@ main, section, #app, .app, .container, .wrapper, .screen, .view, .page {
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "6b0aec1e84";
+  const DD_LOCAL_VER = "dbab421491";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
