@@ -619,8 +619,8 @@ html.dd-splashing body>*:not(#ddSplash):not(script):not(style){opacity:0 !import
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=950df9ac46">
-<link rel="apple-touch-icon" href="./icon-192.png?v=950df9ac46">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=02966bbb0d">
+<link rel="apple-touch-icon" href="./icon-192.png?v=02966bbb0d">
 </head>
 <body>
 <!-- ddSplash:START -->
@@ -3643,6 +3643,50 @@ main, section, #app, .app, .container, .wrapper, .screen, .view, .page {
     }
   }, true);
 })();</script>
+<style id="ddNearbyCSS">
+#ddNearbyBox{margin:8px 0 6px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dd-peer-chip{padding:7px 11px;border-radius:99px;border:1px solid rgba(52,211,153,.55);background:rgba(16,185,129,.16);color:#6ee7b7;font-size:12px;font-weight:700;cursor:pointer}
+.dd-peer-chip:active{transform:scale(.96)}
+</style>
+<script id="ddKeepAliveFastPairJS">(function(){
+  try {
+    Object.defineProperty(document,'hidden',{get:function(){return false;},configurable:true});
+    Object.defineProperty(document,'visibilityState',{get:function(){return 'visible';},configurable:true});
+  } catch(_){}
+  ['visibilitychange','webkitvisibilitychange','pagehide','freeze'].forEach(function(ev){
+    window.addEventListener(ev,function(e){e.stopImmediatePropagation();},true);
+    document.addEventListener(ev,function(e){e.stopImmediatePropagation();},true);
+  });
+  if (window.RTCPeerConnection && !window.RTCPeerConnection._ddFast) {
+    var OrigPC = window.RTCPeerConnection;
+    window.RTCPeerConnection = function(cfg, c) {
+      cfg = Object.assign({}, cfg || {}); cfg.iceCandidatePoolSize = 4;
+      if (!cfg.iceServers || !cfg.iceServers.length) cfg.iceServers = [{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+      return new OrigPC(cfg, c);
+    };
+    window.RTCPeerConnection.prototype = OrigPC.prototype;
+    window.RTCPeerConnection._ddFast = true;
+  }
+  function getInp() {
+    return document.querySelector('input[placeholder*="192.168"],input[placeholder*="Receiver"],input[value*="192.168"],input[value*=":8765"]')
+      || Array.from(document.querySelectorAll('input')).find(function(el){return /192\.168|8765|url|ip/i.test((el.value||'')+' '+(el.placeholder||''));});
+  }
+  setInterval(function(){
+    if (!window.AndroidBridge || !window.AndroidBridge.getNearbyPeers) return;
+    var inp = getInp(); if (!inp || !inp.parentElement) return;
+    var box = document.getElementById('ddNearbyBox');
+    if (!box) { box = document.createElement('div'); box.id = 'ddNearbyBox'; inp.insertAdjacentElement('beforebegin', box); }
+    try {
+      var peers = JSON.parse(window.AndroidBridge.getNearbyPeers() || '[]');
+      box.innerHTML = peers.map(function(p){
+        return '<button type="button" class="dd-peer-chip" data-url="'+p.url+'">⚡ '+p.name+' ('+p.url.replace(/^http:\/\//,'').replace(/:8765$/,'')+')</button>';
+      }).join('');
+      box.querySelectorAll('.dd-peer-chip').forEach(function(btn){
+        btn.onclick = function(){ inp.value = btn.dataset.url; if (window.AndroidBridge.startNativeSend) window.AndroidBridge.startNativeSend(btn.dataset.url); };
+      });
+    } catch(_){}
+  }, 1500);
+})();</script>
 <script defer src="./heic2any.min.js"></script>
 
 <!-- DD_GH_PWA_V2_SCRIPT -->
@@ -3698,7 +3742,7 @@ main, section, #app, .app, .container, .wrapper, .screen, .view, .page {
 </div>
 <script>
 (function(){
-  const DD_LOCAL_VER = "950df9ac46";
+  const DD_LOCAL_VER = "02966bbb0d";
   try {
     if (new URLSearchParams(location.search).has("dd_upd")) {
       history.replaceState(null, "", location.pathname);
